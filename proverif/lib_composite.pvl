@@ -1,0 +1,74 @@
+(* ============================================================
+   lib_composite.pvl -- shared primitives for Composite ML-DSA
+   symbolic modeling.
+
+   Ground truth: draft-ietf-lamps-pq-composite-sigs-19 SS2.1-2.2 (Prefix,
+   Label, ctx, M' construction) and SS3.2-3.3 (Sign/Verify). Every
+   constructor below is traceable to docs/property-map.md SS1.
+
+   Loaded by passing this file BEFORE the protocol .pv file on the
+   command line, e.g.:
+     proverif proverif/lib_composite.pvl proverif/tls13_certverify_vuln.pv
+   (ProVerif concatenates multiple input files in the order given; this
+   is the standard way to share declarations across models -- no
+   #include directive is used, to avoid depending on preprocessor
+   behavior that may differ across ProVerif versions.)
+   ============================================================ *)
+
+(* ---- Types: keep ML-DSA and traditional key material syntactically
+   distinct so the free term algebra can never conflate them. ---- *)
+type mldsask.
+type mldsapk.
+type tradsk.
+type tradpk.
+
+(* ---- Public, fixed constants [SIGS SS2.2, lines 543-551, 575-576].
+   Both are non-secret by design: the draft publishes Prefix's hex
+   encoding, and Label values are a public per-algorithm registry. ---- *)
+free prefixConst: bitstring [data].
+free labelConst: bitstring [data].
+
+(* ---- Pre-hash PH(M): modeled as a public one-way hash. Collision
+   resistance is assumed (README Non-Goal #5: no primitive internals). ---- *)
+fun PH(bitstring): bitstring.
+
+(* ---- Message representative constructor:
+     M' := Prefix || Label || len(ctx) || ctx || PH(M)
+   [SIGS SS2.1-2.2, SS3.2 step 2, SS3.3 step 3 -- identical formula at
+   lines 521, 541, 813, 967]. The length-prefixing of ctx in the draft
+   exists to make the byte-level parse unambiguous; a typed constructor
+   argument slot gives us that same unambiguity property directly, which
+   is the security-relevant consequence we need (not the byte layout). *)
+fun buildMprime(bitstring, bitstring, bitstring, bitstring): bitstring [data].
+(* args, in order: prefix, label, ctx, ph_m *)
+
+(* ---- ML-DSA component.
+   Composite passes Label as ML-DSA's OWN mldsa_ctx parameter
+   [SIGS SS3.2 step 4, line 825; "two different ctx" clarification,
+   lines 857-866]. This is why the ML-DSA component alone already has a
+   context binding and is not the target of the attacks studied here
+   (SNS holds for it by construction -- SIGS SS9.2.3, lines 2872-2875).
+   Treated as a black-box unforgeable signature (README Non-Goal #5):
+   the destructor below only reduces for a signature literally produced
+   by mldsaSign with the matching secret key, message and ctx -- there
+   is no equation letting the attacker construct one without sk. *)
+fun mldsaPk(mldsask): mldsapk.
+fun mldsaSign(mldsask, bitstring, bitstring): bitstring.
+reduc forall sk: mldsask, m: bitstring, ctx: bitstring;
+  mldsaVerify(mldsaPk(sk), m, ctx, mldsaSign(sk, m, ctx)) = m.
+
+(* ---- Traditional component: NO ctx parameter at all
+   [SIGS SS3.2 step 4, line 826]. This asymmetry -- ML-DSA gets a
+   context-like binding via mldsa_ctx=Label, Trad gets nothing -- is the
+   structural root of Gap 1 and is modeled precisely, not simplified. *)
+fun tradPk(tradsk): tradpk.
+fun tradSign(tradsk, bitstring): bitstring.
+reduc forall sk: tradsk, m: bitstring;
+  tradVerify(tradPk(sk), m, tradSign(sk, m)) = m.
+
+(* Composite AND-mode Verify [SIGS SS3.3, lines 883-885, 973-978] is NOT
+   given a single combined destructor here on purpose: each protocol file
+   performs the two component checks explicitly (nested lets) so that
+   the "valid iff BOTH succeed" property is visible in the process code
+   itself, for auditability against the draft's step-by-step Verify()
+   algorithm, rather than hidden inside a library helper. *)

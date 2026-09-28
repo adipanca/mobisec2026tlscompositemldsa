@@ -1,0 +1,112 @@
+(* ============================================================
+   tls13_certverify_fixed_ctx.pv -- FIXED via meaningful ctx-binding.
+
+   Single diff vs tls13_certverify_vuln.pv (README SS5.4 discipline):
+   TLS now signs with a fresh, session-bound ctx instead of ctx=""
+   (draft-ietf-lamps-pq-composite-sigs-19 SS2.2, line 555-556: "ctx...
+   allows for applications to bind the signature to an application
+   context"; SS9.3, lines 2936-2942, the ctx=Foobar-dual-cert-sig
+   example).
+
+   IMPORTANT MODELING ASSUMPTION -- stated explicitly per the Honesty
+   rule (README SS0) and docs/property-map.md SS3:
+   This fix is modeled against a Context B that is ITSELF a fellow
+   Composite-ML-DSA consumer of the same key, expecting its OWN fixed
+   application ctx (ctxOtherConst below) -- i.e. Context B parses
+   incoming material into Prefix/Label/ctx/PH(M) and checks its ctx
+   field, exactly as SS9.3's Foobar example implies ("this signature
+   belongs to the Foobar protocol"). This is a DIFFERENT and NARROWER
+   assumption than the bare, format-oblivious Context B used in
+   tls13_certverify_vuln.pv / tls13_certverify_fixed_prefix.pv.
+
+   Consequently: this file shows ctx-binding closes Q2/Q3 against a
+   ctx-aware Context B. It does NOT show ctx-binding closes the gap
+   against a bare, legacy Trad-only Context B (of the kind Prefix-guard
+   defends against) -- against that adversary, changing ctx on the TLS
+   side alone changes nothing, because a bare Trad.Verify(pk, X, sig)
+   never inspects X's internal structure at all. This asymmetry between
+   the two fixes is a documented finding, not an oversight; see
+   RESULTS.md for the full discussion. draft-ietf-lamps-pq-composite-sigs
+   SS9.3 itself hedges accordingly: "This specification does not endorse
+   such uses, and per-application security analysis is needed to
+   determine the extent to which this provides mitigation, if any" --
+   this file IS that per-application analysis, scoped to the case where
+   the application on the other end is ctx-aware.
+
+   Attacker: Tier-0 only (docs/threat-model.md SS2).
+
+   Run with:
+     proverif proverif/lib_composite.pvl proverif/tls13_certverify_fixed_ctx.pv
+   ============================================================ *)
+
+free net: channel.
+free idA: bitstring [data].
+
+(* Context B's own, fixed, distinct application context -- e.g. the
+   "Foobar" protocol of SIGS SS9.3's example, sharing tradPKA with TLS
+   under the (spec-forbidden, SS9.3, but operationally realistic) key
+   reuse assumption of docs/threat-model.md SS1. *)
+free ctxOtherConst: bitstring [data].
+
+event SignedTLS(bitstring).
+event PeerAcceptsTLS(bitstring).
+event GenuineAuthIntentTLS(bitstring).
+event AuthenticatedViaTLS(bitstring).
+
+event ContextBAccepts(bitstring, bitstring).
+event IntendedForContextB(bitstring, bitstring).
+event AuthenticatedViaContextB(bitstring).
+event IntendedAuthContextB(bitstring).
+
+query m: bitstring; event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)).
+
+query x: bitstring, s: bitstring;
+  event(ContextBAccepts(x, s)) ==> event(IntendedForContextB(x, s)).
+
+query id: bitstring;
+  event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)).
+
+(* ---- THE FIX: fresh, session-bound ctx instead of "" ---- *)
+let tlsServer(mldsaSKA: mldsask, tradSKA: tradsk) =
+  new sessionNonce: bitstring;
+  new ctxSession: bitstring;
+  let mTls = sessionNonce in
+  let mprime = buildMprime(prefixConst, labelConst, ctxSession, PH(mTls)) in
+  let mldsaSig = mldsaSign(mldsaSKA, mprime, labelConst) in
+  let tradSig  = tradSign(tradSKA, mprime) in
+  event SignedTLS(mTls);
+  out(net, (mTls, mldsaSig, tradSig, ctxSession)).
+
+let tlsPeer(mldsaPKA: mldsapk, tradPKA: tradpk) =
+  in(net, (mIn: bitstring, mldsaSigIn: bitstring, tradSigIn: bitstring, ctxIn: bitstring));
+  let mprime = buildMprime(prefixConst, labelConst, ctxIn, PH(mIn)) in
+  let mA = mldsaVerify(mldsaPKA, mprime, labelConst, mldsaSigIn) in
+  let mB = tradVerify(tradPKA, mprime, tradSigIn) in
+  event PeerAcceptsTLS(mIn);
+  event GenuineAuthIntentTLS(idA);
+  event AuthenticatedViaTLS(idA).
+
+(* ---- Context B here is ctx-aware: it only proceeds if the presented
+   material parses with ITS OWN expected ctx (ctxOtherConst). A spliced
+   TLS session's material carries ctx=ctxSession, a value freshly
+   generated per session and never equal to the separately-declared
+   free name ctxOtherConst, so the pattern match fails and the splice
+   is rejected. *)
+let contextB(tradPKA: tradpk) =
+  in(net, (x: bitstring, sig: bitstring));
+  let buildMprime(=prefixConst, =labelConst, =ctxOtherConst, p: bitstring) = x in
+    ( let y = tradVerify(tradPKA, x, sig) in
+      event ContextBAccepts(x, sig);
+      event AuthenticatedViaContextB(idA) )
+  else 0.
+
+process
+  new mldsaSKA: mldsask;
+  new tradSKA: tradsk;
+  let mldsaPKA = mldsaPk(mldsaSKA) in
+  let tradPKA  = tradPk(tradSKA) in
+  out(net, mldsaPKA);
+  out(net, tradPKA);
+  ( !tlsServer(mldsaSKA, tradSKA)
+  | !tlsPeer(mldsaPKA, tradPKA)
+  | !contextB(tradPKA) )

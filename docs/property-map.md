@@ -45,6 +45,25 @@ Source documents (verbatim copies in `docs/drafts/`):
 | The "TLS already provides domain separation" claim being tested | `[TLS]` §2 (lines 308–311) + `[8446]` §4.4.3 (CertificateVerify signing input = padding \|\| context-string \|\| transcript-hash) | Modeled by including the RFC 8446 signing-input structure inside `M` (before `PH(M)` is even computed) — so the model does NOT strawman the draft's argument: TLS's own transcript-binding is present in the model exactly as the draft claims, and Q2's FALSE result in VULNERABLE shows this transcript-binding is *not*, by itself, sufficient to stop the Context-B splice — because Context B never sees or checks the transcript-derived `M`; it only sees the opaque bytes `M'` it's handed. This is the paper's core claim: "this assumption has never been symbolically verified" (README §1, Gap 2) — Q2 is the verification. |
 | ctx as a mitigation mechanism (re-introducing binding) | `[SIGS]` §2.2 (line 555–556, "ctx: allows for applications to bind the signature to an application context") and §9.3 (lines 2936–2942, the `ctx=Foobar-dual-cert-sig` example) | Modeled in `tls13_certverify_fixed_ctx.pv`: `ctx` is instantiated as a session-bound value (fresh per TLS session, e.g. derived from the transcript/session nonce already in scope) instead of the empty string — directly the draft's own suggested (if hedged, "this specification does not endorse... per-application analysis is needed") mitigation, which is precisely why this project's contribution is to actually perform that per-application analysis. |
 
+### 3.1. Note on Context B's shape across the three fix variants (added during modeling, not originally in README §4's file list)
+
+`tls13_certverify_fixed_ctx.pv` models Context B as itself a ctx-aware
+Composite-ML-DSA consumer (matching the `[SIGS]` §9.3 Foobar example,
+lines 2936–2942, where the "other context" is presumed to itself check a
+`ctx` value). `tls13_certverify_fixed_prefix.pv` (and `..._vuln.pv`) model
+Context B as a bare, format-oblivious Trad-verifier (matching `[SIGS]`
+§9.4's framing of "existing Traditional Verify() implementations", lines
+2946–2947 — implementations that predate/ignore the composite wrapper
+entirely). These are two different, both spec-grounded, readings of
+"the other context", and the two fixes are **not** interchangeable:
+Prefix-guard defends the bare case; ctx-binding defends only the
+ctx-aware case. An extra file, `tls13_certverify_fixed_ctx_bare.pv` (not
+in README §4's original list — added to empirically verify this claim
+rather than leave it as an unverified comment), reruns the ctx-binding
+fix against the bare Context B and is expected to reproduce Q2/Q3 FALSE,
+identical to VULNERABLE. This asymmetry is reported as a secondary
+finding in RESULTS.md, not silently smoothed over.
+
 ## 4. Queries
 
 | Query | Draft section(s) tied to it | Expected result | Notes |

@@ -1,0 +1,29 @@
+(* ============================================================
+   negative_control.pv -- sanity check that queries in this project are
+   discriminating (README SS6, "Negative control"), not vacuously true
+   due to a modeling bug (e.g. an unreachable process, a mistyped event
+   name that never fires, etc., which would make EVERY correspondence
+   query trivially TRUE for the wrong reason).
+
+   Standalone file: does not depend on lib_composite.pvl.
+
+   Method: deliberately publish a value that would otherwise be a
+   plausible "secret", then ask ProVerif whether the attacker can derive
+   it. It must answer YES (query true / secrecy violated) -- if this
+   file ever reports the value as NOT derivable, something in the
+   ProVerif installation or invocation is broken, and every other
+   result in this project must be treated as untrustworthy until fixed.
+
+   Run with:
+     proverif proverif/negative_control.pv
+   ============================================================ *)
+
+free net: channel.
+free secretCanary: bitstring [private].
+
+(* Expected RESULT: "attacker(secretCanary) is true" -- i.e. NOT secret,
+   because we hand it to the attacker unconditionally below. *)
+query attacker(secretCanary).
+
+process
+  out(net, secretCanary)

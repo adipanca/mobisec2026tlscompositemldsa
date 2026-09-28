@@ -1,0 +1,86 @@
+(* ============================================================
+   tls13_certverify_fixed_prefix.pv -- FIXED via Prefix-guard.
+
+   Single diff vs tls13_certverify_vuln.pv (README SS5.4 discipline):
+   Context B's Trad.Verify is wrapped with a guard rejecting any input
+   that parses as our composite M' shape (starts with prefixConst) --
+   draft-ietf-lamps-pq-composite-sigs-19 SS9.4 (lines 2944-2953):
+   "cautious implementers to wrap their existing Traditional Verify()
+   implementations with a guard that looks for messages starting with
+   this string and fail with an error." The TLS side (ctx="") is
+   UNCHANGED from the vulnerable variant -- this fix lives entirely in
+   Context B, exactly as SS9.4 describes.
+
+   Attacker: Tier-0 only (see docs/threat-model.md SS2), same as the
+   vulnerable variant, so the comparison isolates the effect of the fix.
+
+   Run with:
+     proverif proverif/lib_composite.pvl proverif/tls13_certverify_fixed_prefix.pv
+   ============================================================ *)
+
+free net: channel.
+free emptyCtx: bitstring [data].
+free idA: bitstring [data].
+
+event SignedTLS(bitstring).
+event PeerAcceptsTLS(bitstring).
+event GenuineAuthIntentTLS(bitstring).
+event AuthenticatedViaTLS(bitstring).
+
+event ContextBAccepts(bitstring, bitstring).
+event IntendedForContextB(bitstring, bitstring).
+event AuthenticatedViaContextB(bitstring).
+event IntendedAuthContextB(bitstring).
+
+query m: bitstring; event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)).
+
+query x: bitstring, s: bitstring;
+  event(ContextBAccepts(x, s)) ==> event(IntendedForContextB(x, s)).
+
+query id: bitstring;
+  event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)).
+
+(* ---- Unchanged from tls13_certverify_vuln.pv ---- *)
+let tlsServer(mldsaSKA: mldsask, tradSKA: tradsk) =
+  new sessionNonce: bitstring;
+  let mTls = sessionNonce in
+  let mprime = buildMprime(prefixConst, labelConst, emptyCtx, PH(mTls)) in
+  let mldsaSig = mldsaSign(mldsaSKA, mprime, labelConst) in
+  let tradSig  = tradSign(tradSKA, mprime) in
+  event SignedTLS(mTls);
+  out(net, (mTls, mldsaSig, tradSig)).
+
+let tlsPeer(mldsaPKA: mldsapk, tradPKA: tradpk) =
+  in(net, (mIn: bitstring, mldsaSigIn: bitstring, tradSigIn: bitstring));
+  let mprime = buildMprime(prefixConst, labelConst, emptyCtx, PH(mIn)) in
+  let mA = mldsaVerify(mldsaPKA, mprime, labelConst, mldsaSigIn) in
+  let mB = tradVerify(tradPKA, mprime, tradSigIn) in
+  event PeerAcceptsTLS(mIn);
+  event GenuineAuthIntentTLS(idA);
+  event AuthenticatedViaTLS(idA).
+
+(* ---- THE FIX: Context B now rejects any input matching the composite
+   M' shape with OUR Prefix -- i.e. rejects buildMprime(prefixConst, _,
+   _, _) regardless of label/ctx/hash. Since every valid material the
+   Tier-0 attacker can obtain under tradPKA in this model is exactly of
+   that shape (it can only ever come from tlsServer's broadcast), the
+   guard rejects every splice-replay attempt categorically. *)
+let contextB(tradPKA: tradpk) =
+  in(net, (x: bitstring, sig: bitstring));
+  let buildMprime(=prefixConst, l: bitstring, c: bitstring, p: bitstring) = x in
+    0
+  else
+    ( let y = tradVerify(tradPKA, x, sig) in
+      event ContextBAccepts(x, sig);
+      event AuthenticatedViaContextB(idA) ).
+
+process
+  new mldsaSKA: mldsask;
+  new tradSKA: tradsk;
+  let mldsaPKA = mldsaPk(mldsaSKA) in
+  let tradPKA  = tradPk(tradSKA) in
+  out(net, mldsaPKA);
+  out(net, tradPKA);
+  ( !tlsServer(mldsaSKA, tradSKA)
+  | !tlsPeer(mldsaPKA, tradPKA)
+  | !contextB(tradPKA) )

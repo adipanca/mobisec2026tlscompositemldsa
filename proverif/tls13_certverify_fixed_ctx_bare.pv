@@ -1,0 +1,87 @@
+(* ============================================================
+   tls13_certverify_fixed_ctx_bare.pv -- EXTRA variant, not in README SS4's
+   original file list, added to empirically back up the caveat stated in
+   tls13_certverify_fixed_ctx.pv's header rather than leaving it as an
+   unverified claim in a comment.
+
+   Same TLS-side fix as tls13_certverify_fixed_ctx.pv (session-bound ctx
+   instead of ""), but Context B is the BARE, format-oblivious verifier
+   from tls13_certverify_vuln.pv / tls13_certverify_fixed_prefix.pv
+   (plain Trad.Verify(pk, X, sig) on whatever bytes it's handed -- no
+   Prefix/Label/ctx parsing at all).
+
+   Expected result: Q2/Q3 FALSE (attack trace) -- IDENTICAL to the fully
+   vulnerable variant. This is the intended finding: ctx-binding on the
+   TLS side, with no corresponding change at Context B, provides ZERO
+   protection against a bare legacy Trad-verifier, because such a
+   verifier never looks at ctx (or anything else inside M') in the first
+   place. Only Prefix-guard (tls13_certverify_fixed_prefix.pv) defends
+   against THIS adversary class; ctx-binding
+   (tls13_certverify_fixed_ctx.pv) defends only against a ctx-aware
+   Context B. See RESULTS.md for the full discussion; this asymmetry is
+   the paper's secondary (but non-obvious) finding alongside the
+   headline Q2 result.
+
+   Run with:
+     proverif proverif/lib_composite.pvl proverif/tls13_certverify_fixed_ctx_bare.pv
+   ============================================================ *)
+
+free net: channel.
+free idA: bitstring [data].
+
+event SignedTLS(bitstring).
+event PeerAcceptsTLS(bitstring).
+event GenuineAuthIntentTLS(bitstring).
+event AuthenticatedViaTLS(bitstring).
+
+event ContextBAccepts(bitstring, bitstring).
+event IntendedForContextB(bitstring, bitstring).
+event AuthenticatedViaContextB(bitstring).
+event IntendedAuthContextB(bitstring).
+
+query m: bitstring; event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)).
+
+query x: bitstring, s: bitstring;
+  event(ContextBAccepts(x, s)) ==> event(IntendedForContextB(x, s)).
+
+query id: bitstring;
+  event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)).
+
+(* ---- TLS side: identical to tls13_certverify_fixed_ctx.pv ---- *)
+let tlsServer(mldsaSKA: mldsask, tradSKA: tradsk) =
+  new sessionNonce: bitstring;
+  new ctxSession: bitstring;
+  let mTls = sessionNonce in
+  let mprime = buildMprime(prefixConst, labelConst, ctxSession, PH(mTls)) in
+  let mldsaSig = mldsaSign(mldsaSKA, mprime, labelConst) in
+  let tradSig  = tradSign(tradSKA, mprime) in
+  event SignedTLS(mTls);
+  out(net, (mTls, mldsaSig, tradSig, ctxSession)).
+
+let tlsPeer(mldsaPKA: mldsapk, tradPKA: tradpk) =
+  in(net, (mIn: bitstring, mldsaSigIn: bitstring, tradSigIn: bitstring, ctxIn: bitstring));
+  let mprime = buildMprime(prefixConst, labelConst, ctxIn, PH(mIn)) in
+  let mA = mldsaVerify(mldsaPKA, mprime, labelConst, mldsaSigIn) in
+  let mB = tradVerify(tradPKA, mprime, tradSigIn) in
+  event PeerAcceptsTLS(mIn);
+  event GenuineAuthIntentTLS(idA);
+  event AuthenticatedViaTLS(idA).
+
+(* ---- Context B side: identical to tls13_certverify_vuln.pv (bare,
+   no Prefix-guard, no ctx-awareness). ---- *)
+let contextB(tradPKA: tradpk) =
+  in(net, (x: bitstring, sig: bitstring));
+  let y = tradVerify(tradPKA, x, sig) in
+  event ContextBAccepts(x, sig);
+  event AuthenticatedViaContextB(idA).
+
+process
+  new mldsaSKA: mldsask;
+  new tradSKA: tradsk;
+  let mldsaPKA = mldsaPk(mldsaSKA) in
+  let tradPKA  = tradPk(tradSKA) in
+  out(net, mldsaPKA);
+  out(net, tradPKA);
+  ( !tlsServer(mldsaSKA, tradSKA)
+  | !tlsPeer(mldsaPKA, tradPKA)
+  | !contextB(tradPKA) )
