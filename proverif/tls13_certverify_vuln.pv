@@ -18,12 +18,12 @@
 free net: channel.
 
 (* Literal encoding of the ctx="" mandate under study. *)
-free emptyCtx: bitstring [data].
+free emptyCtx: bitstring.
 
 (* Public identity label for the single honest signer in this model
    (README/threat-model use a minimal one-signer model; the attacker
    implicitly represents all other, non-legitimate identities). *)
-free idA: bitstring [data].
+free idA: bitstring.
 
 (* ---- Events ---- *)
 event SignedTLS(bitstring).              (* idA genuinely ran the TLS signing flow over M_tls *)

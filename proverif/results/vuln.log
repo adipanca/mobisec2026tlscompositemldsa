@@ -1,0 +1,252 @@
+Process 0 (that is, the initial process):
+{1}new mldsaSKA: mldsask;
+{2}new tradSKA: tradsk;
+{3}let mldsaPKA: mldsapk = mldsaPk(mldsaSKA) in
+{4}let tradPKA: tradpk = tradPk(tradSKA) in
+{5}out(net, mldsaPKA);
+{6}out(net, tradPKA);
+(
+    {7}!
+    {8}let mldsaSKA_1: mldsask = mldsaSKA in
+    {9}let tradSKA_1: tradsk = tradSKA in
+    {10}new sessionNonce: bitstring;
+    {11}let mTls: bitstring = sessionNonce in
+    {12}let mprime: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mTls)) in
+    {13}let mldsaSig: bitstring = mldsaSign(mldsaSKA_1,mprime,labelConst) in
+    {14}let tradSig: bitstring = tradSign(tradSKA_1,mprime) in
+    {15}event SignedTLS(mTls);
+    {16}out(net, (mTls,mldsaSig,tradSig))
+) | (
+    {17}!
+    {18}in(net, (mIn: bitstring,mldsaSigIn: bitstring,tradSigIn: bitstring));
+    {19}let mprime_1: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mIn)) in
+    {20}let mA: bitstring = mldsaVerify(mldsaPKA,mprime_1,labelConst,mldsaSigIn) in
+    {21}let mB: bitstring = tradVerify(tradPKA,mprime_1,tradSigIn) in
+    {22}event PeerAcceptsTLS(mIn);
+    {23}event GenuineAuthIntentTLS(idA);
+    {24}event AuthenticatedViaTLS(idA)
+) | (
+    {25}!
+    {26}in(net, (x: bitstring,sig: bitstring));
+    {27}let y: bitstring = tradVerify(tradPKA,x,sig) in
+    {28}event ContextBAccepts(x,sig);
+    {29}event AuthenticatedViaContextB(idA)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new mldsaSKA: mldsask;
+{2}new tradSKA: tradsk;
+{3}let mldsaPKA: mldsapk = mldsaPk(mldsaSKA) in
+{5}out(net, mldsaPKA);
+{4}let tradPKA: tradpk = tradPk(tradSKA) in
+{6}out(net, tradPKA);
+(
+    {7}!
+    {10}new sessionNonce: bitstring;
+    {11}let mTls: bitstring = sessionNonce in
+    {15}event SignedTLS(mTls);
+    {12}let mprime: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mTls)) in
+    {9}let tradSKA_1: tradsk = tradSKA in
+    {14}let tradSig: bitstring = tradSign(tradSKA_1,mprime) in
+    {8}let mldsaSKA_1: mldsask = mldsaSKA in
+    {13}let mldsaSig: bitstring = mldsaSign(mldsaSKA_1,mprime,labelConst) in
+    {16}out(net, (mTls,mldsaSig,tradSig))
+) | (
+    {17}!
+    {18}in(net, (mIn: bitstring,mldsaSigIn: bitstring,tradSigIn: bitstring));
+    {19}let mprime_1: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mIn)) in
+    {20}let mA: bitstring = mldsaVerify(mldsaPKA,mprime_1,labelConst,mldsaSigIn) in
+    {21}let mB: bitstring = tradVerify(tradPKA,mprime_1,tradSigIn) in
+    {22}event PeerAcceptsTLS(mIn);
+    {23}event GenuineAuthIntentTLS(idA);
+    {24}event AuthenticatedViaTLS(idA)
+) | (
+    {25}!
+    {26}in(net, (x: bitstring,sig: bitstring));
+    {27}let y: bitstring = tradVerify(tradPKA,x,sig) in
+    {28}event ContextBAccepts(x,sig);
+    {29}event AuthenticatedViaContextB(idA)
+)
+
+-- Query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m))
+goal reachable: b-event(SignedTLS(sessionNonce_1)) -> event(PeerAcceptsTLS(sessionNonce_1))
+Abbreviations:
+sessionNonce_1 = sessionNonce[!1 = @sid]
+RESULT event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) is true.
+-- Query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s))
+goal reachable: event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))))
+Abbreviations:
+sessionNonce_1 = sessionNonce[!1 = @sid]
+
+Derivation:
+Abbreviations:
+sessionNonce_1 = sessionNonce[!1 = @sid]
+
+1. The message (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))) may be sent to the attacker at output {16}.
+attacker((sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+2. By 1, the attacker may know (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+Using the function 3-proj-3-tuple the attacker may obtain tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+attacker(tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+
+3. By 1, the attacker may know (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+Using the function 1-proj-3-tuple the attacker may obtain sessionNonce_1.
+attacker(sessionNonce_1).
+
+4. By 3, the attacker may know sessionNonce_1.
+Using the function PH the attacker may obtain PH(sessionNonce_1).
+attacker(PH(sessionNonce_1)).
+
+5. The attacker initially knows emptyCtx[].
+attacker(emptyCtx[]).
+
+6. The attacker initially knows labelConst[].
+attacker(labelConst[]).
+
+7. The attacker initially knows prefixConst[].
+attacker(prefixConst[]).
+
+8. By 7, the attacker may know prefixConst[].
+By 6, the attacker may know labelConst[].
+By 5, the attacker may know emptyCtx[].
+By 4, the attacker may know PH(sessionNonce_1).
+Using the function buildMprime the attacker may obtain buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)).
+attacker(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+
+9. By 8, the attacker may know buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)).
+By 2, the attacker may know tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+Using the function 2-tuple the attacker may obtain (buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+attacker((buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+10. The message (buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))) that the attacker may have by 9 may be received at input {26}.
+So event ContextBAccepts(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))) may be executed at {28}.
+event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+11. By 10, event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+The goal is reached, represented in the following fact:
+event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new mldsaSKA: mldsask creating mldsaSKA_2 at {1}
+
+new tradSKA: tradsk creating tradSKA_2 at {2}
+
+out(net, ~M) with ~M = mldsaPk(mldsaSKA_2) at {5}
+
+out(net, ~M_1) with ~M_1 = tradPk(tradSKA_2) at {6}
+
+new sessionNonce: bitstring creating sessionNonce_2 at {10} in copy a
+
+event SignedTLS(sessionNonce_2) at {15} in copy a
+
+out(net, (~M_2,~M_3,~M_4)) with ~M_2 = sessionNonce_2, ~M_3 = mldsaSign(mldsaSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)),labelConst), ~M_4 = tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2))) at {16} in copy a
+
+in(net, (buildMprime(prefixConst,labelConst,emptyCtx,PH(~M_2)),~M_4)) with PH(~M_2) = PH(sessionNonce_2), ~M_4 = tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2))) at {26} in copy a_1
+
+event ContextBAccepts(buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)),tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)))) at {28} in copy a_1 (goal)
+
+The event ContextBAccepts(buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)),tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)))) is executed at {28} in copy a_1.
+A trace has been found.
+RESULT event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) is false.
+-- Query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id))
+goal reachable: event(AuthenticatedViaContextB(idA[]))
+
+Derivation:
+Abbreviations:
+sessionNonce_1 = sessionNonce[!1 = @sid]
+
+1. The message (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))) may be sent to the attacker at output {16}.
+attacker((sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+2. By 1, the attacker may know (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+Using the function 3-proj-3-tuple the attacker may obtain tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+attacker(tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+
+3. By 1, the attacker may know (sessionNonce_1,mldsaSign(mldsaSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),labelConst[]),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+Using the function 1-proj-3-tuple the attacker may obtain sessionNonce_1.
+attacker(sessionNonce_1).
+
+4. By 3, the attacker may know sessionNonce_1.
+Using the function PH the attacker may obtain PH(sessionNonce_1).
+attacker(PH(sessionNonce_1)).
+
+5. The attacker initially knows emptyCtx[].
+attacker(emptyCtx[]).
+
+6. The attacker initially knows labelConst[].
+attacker(labelConst[]).
+
+7. The attacker initially knows prefixConst[].
+attacker(prefixConst[]).
+
+8. By 7, the attacker may know prefixConst[].
+By 6, the attacker may know labelConst[].
+By 5, the attacker may know emptyCtx[].
+By 4, the attacker may know PH(sessionNonce_1).
+Using the function buildMprime the attacker may obtain buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)).
+attacker(buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+
+9. By 8, the attacker may know buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)).
+By 2, the attacker may know tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))).
+Using the function 2-tuple the attacker may obtain (buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))).
+attacker((buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1))))).
+
+10. The message (buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)),tradSign(tradSKA[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(sessionNonce_1)))) that the attacker may have by 9 may be received at input {26}.
+So event AuthenticatedViaContextB(idA[]) may be executed at {29}.
+event(AuthenticatedViaContextB(idA[])).
+
+11. By 10, event(AuthenticatedViaContextB(idA[])).
+The goal is reached, represented in the following fact:
+event(AuthenticatedViaContextB(idA[])).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new mldsaSKA: mldsask creating mldsaSKA_2 at {1}
+
+new tradSKA: tradsk creating tradSKA_2 at {2}
+
+out(net, ~M) with ~M = mldsaPk(mldsaSKA_2) at {5}
+
+out(net, ~M_1) with ~M_1 = tradPk(tradSKA_2) at {6}
+
+new sessionNonce: bitstring creating sessionNonce_2 at {10} in copy a
+
+event SignedTLS(sessionNonce_2) at {15} in copy a
+
+out(net, (~M_2,~M_3,~M_4)) with ~M_2 = sessionNonce_2, ~M_3 = mldsaSign(mldsaSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)),labelConst), ~M_4 = tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2))) at {16} in copy a
+
+in(net, (buildMprime(prefixConst,labelConst,emptyCtx,PH(~M_2)),~M_4)) with PH(~M_2) = PH(sessionNonce_2), ~M_4 = tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2))) at {26} in copy a_1
+
+event ContextBAccepts(buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)),tradSign(tradSKA_2,buildMprime(prefixConst,labelConst,emptyCtx,PH(sessionNonce_2)))) at {28} in copy a_1
+
+event AuthenticatedViaContextB(idA) at {29} in copy a_1 (goal)
+
+The event AuthenticatedViaContextB(idA) is executed at {29} in copy a_1.
+A trace has been found.
+RESULT event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) is true.
+
+Query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) is false.
+
+Query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) is false.
+
+--------------------------------------------------------------
+

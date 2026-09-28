@@ -1,0 +1,35 @@
+Process 0 (that is, the initial process):
+{1}out(net, secretCanary)
+
+-- Query not attacker(secretCanary[]) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(secretCanary[])
+goal reachable: attacker(secretCanary[])
+
+Derivation:
+
+1. The message secretCanary[] may be sent to the attacker at output {1}.
+attacker(secretCanary[]).
+
+2. By 1, attacker(secretCanary[]).
+The goal is reached, represented in the following fact:
+attacker(secretCanary[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+out(net, ~M) with ~M = secretCanary at {1}
+
+The attacker has the message ~M = secretCanary.
+A trace has been found.
+RESULT not attacker(secretCanary[]) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(secretCanary[]) is false.
+
+--------------------------------------------------------------
+

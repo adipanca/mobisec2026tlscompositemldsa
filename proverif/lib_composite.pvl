@@ -25,8 +25,8 @@ type tradpk.
 (* ---- Public, fixed constants [SIGS SS2.2, lines 543-551, 575-576].
    Both are non-secret by design: the draft publishes Prefix's hex
    encoding, and Label values are a public per-algorithm registry. ---- *)
-free prefixConst: bitstring [data].
-free labelConst: bitstring [data].
+free prefixConst: bitstring.
+free labelConst: bitstring.
 
 (* ---- Pre-hash PH(M): modeled as a public one-way hash. Collision
    resistance is assumed (README Non-Goal #5: no primitive internals). ---- *)

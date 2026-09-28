@@ -1,0 +1,106 @@
+Process 0 (that is, the initial process):
+{1}new mldsaSKA: mldsask;
+{2}new tradSKA: tradsk;
+{3}let mldsaPKA: mldsapk = mldsaPk(mldsaSKA) in
+{4}let tradPKA: tradpk = tradPk(tradSKA) in
+{5}out(net, mldsaPKA);
+{6}out(net, tradPKA);
+(
+    {7}!
+    {8}let mldsaSKA_1: mldsask = mldsaSKA in
+    {9}let tradSKA_1: tradsk = tradSKA in
+    {10}new sessionNonce: bitstring;
+    {11}let mTls: bitstring = sessionNonce in
+    {12}let mprime: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mTls)) in
+    {13}let mldsaSig: bitstring = mldsaSign(mldsaSKA_1,mprime,labelConst) in
+    {14}let tradSig: bitstring = tradSign(tradSKA_1,mprime) in
+    {15}event SignedTLS(mTls);
+    {16}out(net, (mTls,mldsaSig,tradSig))
+) | (
+    {17}!
+    {18}in(net, (mIn: bitstring,mldsaSigIn: bitstring,tradSigIn: bitstring));
+    {19}let mprime_1: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mIn)) in
+    {20}let mA: bitstring = mldsaVerify(mldsaPKA,mprime_1,labelConst,mldsaSigIn) in
+    {21}let mB: bitstring = tradVerify(tradPKA,mprime_1,tradSigIn) in
+    {22}event PeerAcceptsTLS(mIn);
+    {23}event GenuineAuthIntentTLS(idA);
+    {24}event AuthenticatedViaTLS(idA)
+) | (
+    {25}!
+    {26}in(net, (x: bitstring,sig: bitstring));
+    {27}let buildMprime(=prefixConst,l: bitstring,c: bitstring,p: bitstring) = x in
+        0
+    else
+        {28}let y: bitstring = tradVerify(tradPKA,x,sig) in
+        {29}event ContextBAccepts(x,sig);
+        {30}event AuthenticatedViaContextB(idA)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new mldsaSKA: mldsask;
+{2}new tradSKA: tradsk;
+{3}let mldsaPKA: mldsapk = mldsaPk(mldsaSKA) in
+{5}out(net, mldsaPKA);
+{4}let tradPKA: tradpk = tradPk(tradSKA) in
+{6}out(net, tradPKA);
+(
+    {7}!
+    {10}new sessionNonce: bitstring;
+    {11}let mTls: bitstring = sessionNonce in
+    {15}event SignedTLS(mTls);
+    {12}let mprime: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mTls)) in
+    {9}let tradSKA_1: tradsk = tradSKA in
+    {14}let tradSig: bitstring = tradSign(tradSKA_1,mprime) in
+    {8}let mldsaSKA_1: mldsask = mldsaSKA in
+    {13}let mldsaSig: bitstring = mldsaSign(mldsaSKA_1,mprime,labelConst) in
+    {16}out(net, (mTls,mldsaSig,tradSig))
+) | (
+    {17}!
+    {18}in(net, (mIn: bitstring,mldsaSigIn: bitstring,tradSigIn: bitstring));
+    {19}let mprime_1: bitstring = buildMprime(prefixConst,labelConst,emptyCtx,PH(mIn)) in
+    {20}let mA: bitstring = mldsaVerify(mldsaPKA,mprime_1,labelConst,mldsaSigIn) in
+    {21}let mB: bitstring = tradVerify(tradPKA,mprime_1,tradSigIn) in
+    {22}event PeerAcceptsTLS(mIn);
+    {23}event GenuineAuthIntentTLS(idA);
+    {24}event AuthenticatedViaTLS(idA)
+) | (
+    {25}!
+    {26}in(net, (x: bitstring,sig: bitstring));
+    {27}let buildMprime(=prefixConst,l: bitstring,c: bitstring,p: bitstring) = x in
+        0
+    else
+        {28}let y: bitstring = tradVerify(tradPKA,x,sig) in
+        {29}event ContextBAccepts(x,sig);
+        {30}event AuthenticatedViaContextB(idA)
+)
+
+-- Query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m))
+goal reachable: b-event(SignedTLS(sessionNonce_1)) -> event(PeerAcceptsTLS(sessionNonce_1))
+Abbreviations:
+sessionNonce_1 = sessionNonce[!1 = @sid]
+RESULT event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) is true.
+-- Query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s))
+RESULT event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) is true.
+-- Query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id))
+RESULT event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)) is true.
+
+Query event(ContextBAccepts(x_1,s)) ==> event(IntendedForContextB(x_1,s)) is true.
+
+Query event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)) is true.
+
+--------------------------------------------------------------
+

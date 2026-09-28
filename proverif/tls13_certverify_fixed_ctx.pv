@@ -40,13 +40,13 @@
    ============================================================ *)
 
 free net: channel.
-free idA: bitstring [data].
+free idA: bitstring.
 
 (* Context B's own, fixed, distinct application context -- e.g. the
    "Foobar" protocol of SIGS SS9.3's example, sharing tradPKA with TLS
    under the (spec-forbidden, SS9.3, but operationally realistic) key
    reuse assumption of docs/threat-model.md SS1. *)
-free ctxOtherConst: bitstring [data].
+free ctxOtherConst: bitstring.
 
 event SignedTLS(bitstring).
 event PeerAcceptsTLS(bitstring).

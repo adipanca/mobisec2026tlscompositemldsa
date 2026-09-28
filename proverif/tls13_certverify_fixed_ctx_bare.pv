@@ -27,7 +27,7 @@
    ============================================================ *)
 
 free net: channel.
-free idA: bitstring [data].
+free idA: bitstring.
 
 event SignedTLS(bitstring).
 event PeerAcceptsTLS(bitstring).
