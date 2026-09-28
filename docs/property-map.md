@@ -1,140 +1,64 @@
-# Property Map — ProVerif Queries to Specification Sections
+# Property Map
 
-Purpose: prevent modeling something the specs don't actually claim. Every planned
-ProVerif query below is tied to the exact section of the ground-truth drafts it tests.
-Ground-truth copies are saved verbatim in `docs/drafts/` (fetched 2026-09-28):
+Status: Phase 1 deliverable (README §7 step 1). Maps every planned ProVerif
+query, and every mechanism the `.pv` models will encode, to the exact
+specification section that motivates it. Purpose: prevent modeling something
+the specs don't actually claim, and let a reviewer audit "is this really in
+the draft, or did the authors invent it?" line by line.
 
-- `draft-reddy-tls-composite-mldsa-10.txt` — TLS usage, `ctx=""` mandate
-- `draft-ietf-lamps-pq-composite-sigs-19.txt` — combiner, Prefix/Label/ctx, §9 security
-- `rfc8446.txt` — §4.4.3 CertificateVerify signing input construction
-- `draft-ietf-pquip-hybrid-signature-spectrums-07.txt` — WNS/SNS definitions (referenced by §9.2.3)
-- `bindel-hale-2023-423.pdf`, `eprint-2025-2059.pdf` — foundational non-separability analysis (cite, do not re-derive)
-
----
-
-## 1. Ground-truth object under test
-
-### 1.1 Composite combiner (lamps-pq-composite-sigs-19 §2.1–2.2, §3.2–3.3)
-
-```
-M'       = Prefix || Label || len(ctx) || ctx || PH(M)
-mldsaSig = ML-DSA.Sign(mldsaSK, M', mldsa_ctx = Label)      # Label reused as ML-DSA's OWN ctx
-tradSig  = Trad.Sign(tradSK, M')                             # no ctx parameter for Trad
-s        = mldsaSig || tradSig                                # simple concatenation (§3.2 step 6)
-
-Verify(pk, M, s, ctx):
-  M' = Prefix || Label || len(ctx) || ctx || PH(M)
-  valid iff ML-DSA.Verify(mldsaPK, M', mldsaSig, mldsa_ctx=Label)
-        AND Trad.Verify(tradPK, M', tradSig)                  # §3.3 steps 3-4, AND-mode
-```
-
-- `Prefix` = ASCII `"CompositeAlgorithmSignatures2025"` — fixed constant (§2.2).
-- `Label` — per-algorithm fixed string, ALSO passed as the ML-DSA component's own `ctx`
-  (§2.2 ¶"Additionally, the composite label is passed into the underlying ML-DSA
-  primitive as the ctx"; §3.2 step 4). This is the mechanism behind the asymmetric
-  non-separability result in §9.2.3 (see 2.2 below) — **the ML-DSA component signature
-  is internally bound to Label; the traditional component signature is not bound to
-  anything except by appearing inside M' with Prefix prepended**.
-- `ctx` here is the **outer/application** context (TLS-supplied), independent from the
-  inner `mldsa_ctx=Label`. This is the object TLS forces to `""`.
-
-### 1.2 TLS usage (reddy-tls-composite-mldsa-10, lines 305–322)
-
-> "Sections 3.2 and 3.3 of [I-D.ietf-lamps-pq-composite-sigs] define a context string
-> parameter for signing and verification using Composite ML-DSA. When Composite ML-DSA
-> signature algorithms are used in TLS, both signing and verification MUST use an empty
-> context string. TLS already provides protocol-level domain separation by signing a
-> protocol-specific context string together with the handshake transcript (Section 4.4.3
-> of [RFC8446])."
-
-So in TLS: `ctx = ""` always (outer context). `M` = the RFC 8446 §4.4.3 signing input:
-
-```
-M = (0x20 * 64) || context_string || 0x00 || Transcript-Hash(Handshake Context, Certificate)
-```
-
-where `context_string` is `"TLS 1.3, server CertificateVerify"` or
-`"TLS 1.3, client CertificateVerify"` (RFC 8446 §4.4.3). This is the "TLS-level domain
-separation" the draft's argument relies on — it is a fixed, public string plus a
-transcript hash, NOT a secret and NOT bound to any single other protocol context.
-
-### 1.3 Non-separability result, as stated by the spec itself (lamps-pq-composite-sigs-19 §9.2.3)
-
-> "Consider an adversary that takes a composite signature (M, (mldsaSig, tradSig)) and
-> splits it into the component signatures (M', mldsaSig) and (M', tradSig). On the
-> traditional side, (M', tradSig) will verify correctly, **but the static Prefix ...
-> remains as evidence** of the original composite. On the ML-DSA side, (M', mldsaSig) is
-> signed with ML-DSA's context value equal to the composite algorithm's Label so **will
-> fail to verify** under ML-DSA.Verify(M', ctx=""). Consequently, Composite ML-DSA will
-> provide WNS for both components and a **limited form of SNS for the ML-DSA component**."
-
-Read precisely: this is an X.509/generic-verifier statement about the *component
-verifiers as specified* (which by default do not check `Prefix`, per §9.4's phrasing
-"allows for **cautious implementers** to wrap ... with a guard" — i.e. it is optional,
-not mandatory). It says nothing TLS-specific and nothing about what happens once the
-traditional key is later usable by a quantum adversary. That gap is what this project's
-ProVerif models close: **is "TLS transcript domain separation substitutes for ctx" a
-correct symbolic claim, specifically for the traditional component, under a
-quantum-broken-classical attacker?**
-
-### 1.4 Prefix mitigation (lamps-pq-composite-sigs-19 §9.4)
-
-> "The Prefix value ... allows for cautious implementers to wrap their existing
-> Traditional Verify() implementations with a guard that looks for messages starting
-> with this string and fail with an error ... However, an implementation that does this
-> will be unable to perform a Traditional signature and verification on a message which
-> happens to start with this string."
-
-This is explicitly **optional** ("allows for cautious implementers") and explicitly
-**not mandated** by either draft for TLS use. That gap between "available mitigation"
-and "mandated behavior" is Gap 1/Gap 2 as stated in the README.
-
-### 1.5 Key reuse (lamps-pq-composite-sigs-19 §9.3)
-
-> "The risks of key reuse can be somewhat mitigated, but not eliminated, by using an
-> appropriate ctx value ... This specification does not endorse such uses, and
-> per-application security analysis is needed to determine the extent to which this
-> provides mitigation, if any."
-
-Confirms `ctx`-binding is a spec-acknowledged (if hedged) mitigation route — this is
-the FIXED-ctx variant.
+Source documents (verbatim copies in `docs/drafts/`):
+- `[TLS]` = `draft-reddy-tls-composite-mldsa-10.txt`
+- `[SIGS]` = `draft-ietf-lamps-pq-composite-sigs-19.txt`
+- `[SPEC]` = `draft-ietf-pquip-hybrid-signature-spectrums-07.txt`
+- `[BH23]` = Bindel & Hale, eprint 2023/423
+- `[8446]` = RFC 8446
 
 ---
 
-## 2. Query-to-spec map
+## 1. Combiner mechanics modeled in `lib_composite.pvl`
 
-| Query | Tests | Spec anchor | Expected result |
+| Model element | Spec section | Exact text / mechanism |
+|---|---|---|
+| `M' = Prefix \|\| Label \|\| len(ctx) \|\| ctx \|\| PH(M)` | `[SIGS]` §2.1–2.2, §3.2 step 2, §3.3 step 3 (lines 521, 541, 813, 967) | Identical formula appears 4× verbatim in the draft; modeled as a single ProVerif constructor `buildMprime(prefix, label, ctx, ph_m)`. |
+| `Prefix` = fixed ASCII `"CompositeAlgorithmSignatures2025"` | `[SIGS]` §2.2 (line 543–545) | Modeled as a public `free` constant, not secret — the draft publishes its hex encoding. |
+| `Label` per-algorithm, fixed (not runtime-variable) | `[SIGS]` §2.2 (lines 548–551, 575–576) | Modeled as a public constant per `.pv` file (one composite algorithm is in scope; multi-algorithm negotiation is out of scope). |
+| `mldsaSig = ML-DSA.Sign(mldsaSK, M', mldsa_ctx=Label)` | `[SIGS]` §3.2 step 4 (line 825), and the "two different ctx" clarification (lines 857–866) | Modeled as `mldsaSign(mldsaSK, Mprime, label)` — the Label is passed as the ML-DSA-internal ctx, distinct from the composite's own `ctx` field. This is the mechanism behind the "limited SNS for the ML-DSA component" claim (§9.2.3, line 2872–2876) and is why our model never needs to attack the ML-DSA side. |
+| `tradSig = Trad.Sign(tradSK, M')` — **no ctx parameter at all** | `[SIGS]` §3.2 step 4 (line 826) | Modeled as plain `tradSign(tradSK, Mprime)` with no context input — this asymmetry (ML-DSA gets a ctx-like binding via Label-as-mldsa_ctx, Trad gets none) is *the* structural reason Gap 1 exists and is modeled precisely, not simplified away. |
+| Composite `Verify` is AND-mode; "Valid" iff both components validate | `[SIGS]` §3.3 (lines 883–885, 973–978) | Modeled as `compositeVerify` succeeding only if both `mldsaVerify` and `tradVerify` return true — this is what Q1 checks is never fooled. |
+| Component signatures produced **independently** (no cross-binding beyond sharing `M'`) | `[SIGS]` §3.2 step 4 intro (line 821) | Modeled as two separate equational `Sign` applications on the same `M'`, not a joint/nested signature — matches the draft precisely (no "sign the other signature" step exists). |
+
+## 2. Gap 1 — Weak Non-Separability
+
+| Claim | Spec section | Model encoding |
+|---|---|---|
+| WNS definition: adversary cannot remove a component "without evidence left behind" | `[SPEC]` §1.3.3 (cited by `[SIGS]` line 2846–2847) | Modeled as: splitting is always *possible* in the equational theory (nothing prevents an attacker from projecting `tradSig` out of a known composite signature — no encryption hides it), but the static `Prefix` is provably present at the start of `M'` (an attacker-visible/checkable fact) — i.e. WNS ⇔ "splitting works, but leaves a public marker," which is exactly what `lib_composite.pvl` exposes. |
+| "(M', tradSig) will verify correctly [under Trad.Verify]" — the Trad component alone is a valid standalone signature | `[SIGS]` §9.2.3 (lines 2869–2871) | This is the crux fact enabling Q2's VULNERABLE trace: `tradVerify(tradPK, Mprime, tradSig) = true` is a theorem of the equational theory itself (Trad.Sign/Verify correctness), independent of any attacker capability — the attacker doesn't need to break anything to get this; it needs only to *possess* `(Mprime, tradSig)`, which Tier-0 network interception provides. |
+| "(M', mldsaSig) ... will fail to verify under ML-DSA.Verify(M', ctx="")" — SNS holds for the ML-DSA side | `[SIGS]` §9.2.3 (lines 2872–2875) | Modeled explicitly as a *negative* fact we can state as a query and expect TRUE in all variants: the ML-DSA component alone never verifies against `ctx=""` because it was signed with `mldsa_ctx=Label≠""`. This is why the project's attacker never targets the ML-DSA side — it is already SNS by construction. Included as a discriminating check, not the headline query. |
+| Cross-context misuse requires key reuse | `[SIGS]` §9.3 (lines 2917–2921, "stripping attacks... key reuse MUST be avoided") | Modeled by construction: Context A and Context B share one `tradPK`/`tradSK` pair in the process macro that instantiates the threat model (`docs/threat-model.md` §1) — this is a deliberate, cited violation of a MUST, not an oversight; stated explicitly in every `.pv` file's header comment. |
+| Prefix mitigation raises WNS toward SNS | `[SIGS]` §9.4 (lines 2944–2953) | Modeled in `tls13_certverify_fixed_prefix.pv`: Context B's `tradVerify` wrapper is extended with a guard that fails if its input starts with `Prefix`. Directly implements the draft's own suggested mitigation, word for word. |
+
+## 3. Gap 2 — Empty context (`ctx=""`)
+
+| Claim | Spec section | Model encoding |
+|---|---|---|
+| TLS composite usage MUST use `ctx=""` | `[TLS]` §2 (lines 305–311, exact text: *"both signing and verification MUST use an empty context string. TLS already provides protocol-level domain separation..."*) | Modeled as a literal empty-bitstring constant passed as `ctx` in `tls13_certverify_vuln.pv` and `tls13_certverify_fixed_prefix.pv`; this is the object under test, taken verbatim from the draft, not an approximation. |
+| The "TLS already provides domain separation" claim being tested | `[TLS]` §2 (lines 308–311) + `[8446]` §4.4.3 (CertificateVerify signing input = padding \|\| context-string \|\| transcript-hash) | Modeled by including the RFC 8446 signing-input structure inside `M` (before `PH(M)` is even computed) — so the model does NOT strawman the draft's argument: TLS's own transcript-binding is present in the model exactly as the draft claims, and Q2's FALSE result in VULNERABLE shows this transcript-binding is *not*, by itself, sufficient to stop the Context-B splice — because Context B never sees or checks the transcript-derived `M`; it only sees the opaque bytes `M'` it's handed. This is the paper's core claim: "this assumption has never been symbolically verified" (README §1, Gap 2) — Q2 is the verification. |
+| ctx as a mitigation mechanism (re-introducing binding) | `[SIGS]` §2.2 (line 555–556, "ctx: allows for applications to bind the signature to an application context") and §9.3 (lines 2936–2942, the `ctx=Foobar-dual-cert-sig` example) | Modeled in `tls13_certverify_fixed_ctx.pv`: `ctx` is instantiated as a session-bound value (fresh per TLS session, e.g. derived from the transcript/session nonce already in scope) instead of the empty string — directly the draft's own suggested (if hedged, "this specification does not endorse... per-application analysis is needed") mitigation, which is precisely why this project's contribution is to actually perform that per-application analysis. |
+
+## 4. Queries
+
+| Query | Draft section(s) tied to it | Expected result | Notes |
 |---|---|---|---|
-| **Q1** — Composite authentication (baseline sanity) | The AND-mode composite verifier (§3.3 steps 3–4) is itself sound: any accepted composite CertificateVerify corresponds to a genuine signer. | lamps §3.2–3.3 (Sign/Verify), §9.2.1 (EUF-CMA: composite secure if ≥1 component secure) | **TRUE** in ALL variants (VULNERABLE, FIXED-prefix, FIXED-ctx) — the AND-mode combiner is not the weak point; only cross-context reuse is. |
-| **Q2** — Cross-context non-separability (core query) | Whether an extracted traditional component `(M', tradSig)`, produced only as part of a TLS composite CertificateVerify, can be replayed to accept in an *other*, honest-but-separate `Trad`-only verifier. | lamps §9.2.3 (WNS definition + the specific "(M', tradSig) will verify correctly" statement), §9.4 (Prefix-guard as the counter), reddy §ctx="" mandate (lines 305–311), RFC 8446 §4.4.3 (what "TLS domain separation" actually is: public string + transcript hash, not a secret binding to the *other* context) | **FALSE (attack trace)** in VULNERABLE, once: (a) `ctx=""`, (b) the traditional key is quantum-broken (attacker can now forge/extract-and-reuse `Trad.Sign` under the compromised classical key), (c) the other verifier does not check `Prefix`. **TRUE** in FIXED-prefix (§9.4 guard closes it) and FIXED-ctx (§9.3 non-empty session-bound ctx closes it). |
-| **Q3** — Impersonation reachability | Ties Q2 to concrete impact: attacker cannot cause `PeerAuthenticatedAs(id)` for an id it doesn't control. | Same anchors as Q2, plus the README's framing of "impersonation via cross-context reuse" as the concrete impact (not TLS version downgrade — explicitly out of scope per README §3 / RFC 8446's OWN downgrade sentinel, ServerHello.random, which is a different mechanism). | Same pattern as Q2: FALSE in VULNERABLE with trace, TRUE in both FIXED variants. |
-| **Negative control** | Discriminates real proofs from vacuous ones — a query the model MUST report FALSE (e.g., secrecy of a value the process deliberately outputs on a public channel). | N/A — modeling-hygiene check, not a spec claim. | **FALSE** in every variant. If it ever reports TRUE, the model has a bug (e.g. an unreachable process branch) and all other results are suspect. |
+| **Q1 — Composite authentication (sanity)** | `[SIGS]` §3.3 (AND-mode correctness, lines 883–885, 973–978); ML-DSA unforgeability is an assumption, not a spec citation (README Non-Goal #5) | TRUE in VULNERABLE, FIXED-prefix, FIXED-ctx, and under both Tier-0 and Tier-1 attackers | Confirms the AND-mode composite verifier at Context A is never the weak point — isolates the finding to Context B, matching README §1 "Precise statement." |
+| **Q2 — Cross-context non-separability (core)** | `[SIGS]` §9.2.3 (WNS/SNS, lines 2844–2879), §9.3 (key reuse precondition), §9.4 (Prefix fix); `[TLS]` §2 ctx="" mandate (lines 305–311) | **FALSE with trace** in VULNERABLE under Tier-0 attacker; **TRUE** in FIXED-prefix and FIXED-ctx under both tiers | The headline result. Must be reproduced with Tier-0 alone (no key compromise) per `docs/threat-model.md` §2 — if it only reproduces under Tier-1, stop and revisit the model before claiming this is a protocol-level (not crypto-level) finding. |
+| **Q2-ext — Escalation under quantum-broken classical component** | `[SIGS]` §9.2.3 combined with README §1 Impact paragraph ("especially once a quantum adversary can break the classical component") | FALSE in VULNERABLE (Tier-1, on-demand forgery, no interception needed); TRUE in FIXED-prefix/FIXED-ctx (the format guard / ctx-binding blocks even a freshly forged message, since the forgery must still pass through `M'`'s structure to reach Context B in a shape it accepts) | Secondary query. Reported separately in RESULTS.md so it is never conflated with Q2's Tier-0 result (Honesty rule, README §0). |
+| **Q3 — Impersonation reachability** | Consequence of Q2 within `[8446]`'s implicit authentication goal for CertificateVerify (§4.4.3) — not a `[SIGS]`/`[TLS]` citation, since impersonation-as-impact is a TLS-level, not PKI-level, concept | Same TRUE/FALSE pattern as Q2, tied to a concrete `event PeerAuthenticatedAs(id)` | Ties Q2 to impact: shows the Context-B acceptance actually lets the attacker be authenticated as `id` somewhere, not just that a signature verified in the abstract. |
+| **Negative control** | None (methodology device, not spec-derived) | FALSE always (by construction: we `query attacker(secretValue)` after explicitly leaking `secretValue` on a public channel) | Proves the ProVerif query engine in this model is discriminating (can produce FALSE) rather than vacuously TRUE due to a modeling bug — required before trusting any TRUE result elsewhere in the same file. |
+| **SNS-check (ML-DSA side)** | `[SIGS]` §9.2.3 (lines 2872–2875) | TRUE (attacker cannot make an extracted `mldsaSig` verify standalone under `ctx=""`) in all variants | Included per §2 table above; a discriminating sanity check that our model of `mldsa_ctx=Label` is doing real work, not a no-op. |
 
----
+## 5. What is deliberately NOT modeled (cross-reference to README §3 Non-Goals)
 
-## 3. Explicit non-goals reflected in the model (README §3 cross-check)
-
-- No TLS version downgrade modeling (RFC 8446's `ServerHello.random` sentinel is a
-  distinct mechanism; out of scope).
-- No real lattice/quantum math: the "quantum-broken classical component" is modeled as
-  an equational attacker capability (`forgeTrad`/leaked classical SK), mirroring the
-  `combineWeak` pattern from prior IKEv2 hybrid-KEM symbolic work — see
-  `docs/threat-model.md` §2.
-- ML-DSA is kept unconditionally unbreakable in the symbolic model — that is the stated
-  value proposition of the hybrid (lamps §9.2.1), and is not what Gap 1/2 are about.
-- Component primitives (`ML-DSA.Sign/Verify`, `Trad.Sign/Verify`) are opaque symbols; we
-  do not model their internals.
-- No O-RAN protocol stack; O-RAN is contextual framing only (README §1/§3).
-
----
-
-## 4. Honesty checkpoints tied to this map
-
-Per README §10: if Q2 comes back **TRUE even in VULNERABLE**, that is a valid,
-publishable result — a machine-checked confirmation that RFC 8446 §4.4.3's
-transcript-domain-separation string genuinely substitutes for `ctx` at the symbolic
-level. The map above is written so that outcome is still meaningful: Q2's FALSE
-expectation is conditioned explicitly on the quantum-broken-classical-component
-capability being active; if it is not reachable even then, the finding is that the
-mandate is safe under this threat model, not that the model is broken. Do not adjust
-the query or the attacker capability post-hoc to force a FALSE result.
+- TLS 1.3→1.2 version downgrade — different mechanism (`ServerHello.random` sentinel), out of scope.
+- ML-DSA internals (lattice math) — black-box `mldsaSign`/`mldsaVerify` symbols only.
+- Real quantum algorithms — Tier-1's `forgeTrad`/leaked-`tradSK` is a capability abstraction, matching prior `combineWeak`-style IKEv2 symbolic modeling (README §3, §5.3).
+- Full O-RAN stack — Context A/B are generic TLS-adjacent verifiers; O-RAN (A1/O1/O2 mTLS) is contextual framing for the paper's introduction/motivation only, not a modeled process.

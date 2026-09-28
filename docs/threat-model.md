@@ -1,120 +1,145 @@
-# Threat Model — Dolev-Yao + Quantum-Broken-Classical-Component Attacker
+# Threat Model
 
-Companion to `docs/property-map.md`. Defines the actors, assets, attacker capabilities,
-and out-of-scope items for the ProVerif models in `proverif/`.
+Status: Phase 1 deliverable (README §7 step 1). This document fixes the attacker
+model *before* any ProVerif file is written, so that the `.pv` models are a
+direct encoding of this document, not the other way around.
 
 ---
 
-## 1. Actors and roles
+## 1. Setting
 
-- **TLS Server (S)** — holds a composite ML-DSA key pair (`mldsaSK_S, tradSK_S`),
-  presents a certificate binding its composite public key to identity `S`, sends
-  `CertificateVerify` per RFC 8446 §4.4.3 using the composite scheme (reddy-tls-mldsa).
-- **TLS Client (C)** — verifies the server's `CertificateVerify` (mutual-auth variants
-  can add a client `CertificateVerify` symmetrically; not required to demonstrate Gap
-  1/2, kept out of the minimal model unless needed to strengthen Q3).
-- **Other Context Verifier (V_other)** — an *honest-but-separate* protocol/service that
-  independently accepts a **bare traditional signature** (`Trad.Verify(tradPK, m,
-  tradSig)`) over messages of its own choosing, using the **same traditional key pair**
-  as the composite (this key reuse is exactly what lamps §9.3 says "MUST be avoided" but
-  the whole point of Gap 1 is that nothing in the TLS-side protocol or the composite
-  combiner *enforces* that avoidance — it is a deployment discipline, not a
-  cryptographic guarantee). This models the concrete scenario named in the README: an
-  extracted classical component being replayed elsewhere (e.g., another mTLS interface,
-  or an O-RAN A1/O1/O2 endpoint reusing the same operator PKI issued classical key).
-- **Attacker (A)** — network-active Dolev-Yao attacker, PLUS the switchable
-  quantum-broken-classical-component capability (§2 below). Never gets ML-DSA secret
-  keys and never gets an equation to forge ML-DSA signatures.
+Two independent verifier contexts share **the same traditional (classical)
+public key** `tradPK`, in violation of `draft-ietf-lamps-pq-composite-sigs-19`
+§9.3 ("key reuse... MUST be avoided"), but consistent with the operational risk
+that section itself flags as realistic ("it might be tempting for an operator
+to take an already-deployed [key] and combine it"):
 
-## 2. Attacker capabilities
+- **Context A — TLS 1.3.** A server authenticates in `CertificateVerify` using
+  a Composite ML-DSA signature over `M'_TLS = Prefix || Label || len(ctx) ||
+  ctx || PH(M_TLS)`, where `M_TLS` is the RFC 8446 §4.4.3 signing input
+  (64×0x20 pad || context string || 0x00 || transcript hash) and, per
+  `draft-reddy-tls-composite-mldsa-10` (ctx="" mandate, lines 305–311),
+  `ctx = ""`.
+- **Context B — "other verifier."** A second, honest-but-separate protocol
+  that independently trusts the *same* `tradPK` and runs a plain
+  `Trad.Verify(tradPK, X, sig)` over whatever bytes `X` it is handed, with no
+  knowledge of the Composite ML-DSA `Prefix`/`Label`/`ctx` wrapper (it is not
+  a composite-aware verifier — that is the point: it is "honest but
+  separate"). This models any real external primitive that accepts bare
+  ECDSA/RSA/EdDSA — an S/MIME signer, a legacy code-signing check, a raw JWS
+  `ES256` verifier, etc. — the identity of Context B is deliberately left
+  abstract because the danger is generic to "some other consumer of a bare
+  Trad signature under this key," per README Gap 1.
 
-### 2.1 Standard Dolev-Yao (always on)
+Both contexts are modeled as ProVerif processes; Context B is *not* attacker
+code — it is a correctly-implemented, non-malicious process that simply was
+never designed to defend against receiving bytes that originated in a
+composite signature (`lib_composite.pvl` §Non-Goals: we do not re-litigate
+whether Context B "should" have validated its input more strictly — the
+project's claim is narrower: *TLS's own choice of `ctx=""` plus the absence of
+a Prefix-guard is what hands Context B a byte string it can be fooled by*).
 
-Full control of the network: intercept, replay, reorder, inject, drop messages between
-`S`, `C`, and `V_other`. Can compute any public function (hashing, concatenation,
-`PH`, `Prefix`/`Label` constants are public) over known terms. Cannot invert one-way
-functions or forge signatures without the corresponding secret key (standard ProVerif
-symbolic crypto).
+---
 
-### 2.2 Quantum-broken traditional component (switchable — the Gap-1/2 enabler)
+## 2. Attacker capability tiers
 
-Modeled exactly as instructed in README §5.3, mirroring the `combineWeak` pattern used
-in prior IKEv2 hybrid-KEM symbolic analyses:
+We deliberately split the attacker into two tiers so the ProVerif result can
+distinguish *which* mechanism is doing the work. This distinction matters for
+the paper's honesty framing (README §0): if Tier-1 (crypto compromise) were
+required to get a trace, the "finding" would collapse to the unsurprising
+"broken crypto is bad." The interesting, TLS/protocol-level claim is that
+Tier-0 alone — no cryptographic assumption broken — already suffices, given
+`ctx=""` + no Prefix-guard + key reuse.
 
-- A dedicated process/event makes the attacker capable of producing valid
-  `Trad.Sign(tradSK_S, m)` for **arbitrary attacker-chosen `m`**, without needing to
-  extract a signature from a real handshake first. Implementation choice: either (a)
-  leak `tradSK_S` on a public channel guarded by a `QuantumBreak()` event, or (b) add an
-  explicit equational/reduction rule `forgeTrad(tradPK, m) -> tradSig` reachable only
-  after a `QuantumBreak` event fires. Approach (a) is simpler and sufficient (leaking the
-  secret key gives the attacker everything a real quantum break would, for this
-  symbolic model) and is the default; document the choice actually used in
-  `proverif/lib_composite.pvl`.
-- **ML-DSA stays classically-and-quantumly unbreakable** in the model — no leak, no
-  reduction rule for `mldsaSK`. This is deliberate: it is the entire value proposition
-  of the hybrid (lamps §9.2.1) and isolates the finding to the *non-separability*
-  mechanism, not to "the hybrid's PQ component also broke."
-- This capability is what turns "attacker extracts `(M', tradSig)` from an observed
-  composite CertificateVerify" from a merely-visible-but-useless action into a live
-  impersonation primitive against `V_other`: without the quantum break, `V_other`
-  accepting `(M', tradSig)` is not attacker-controlled (the attacker cannot have
-  produced that signature itself, and mere replay of an honestly-produced one is exactly
-  the WNS scenario the spec already documents as expected/non-catastrophic on its own —
-  see property-map.md §1.3). The quantum-break capability is what makes replay turn into
-  attacker-chosen-message forgery against `V_other`, which is the actual security claim
-  under test (impersonation, not mere observation).
+### Tier 0 — Standard Dolev-Yao network attacker (primary model)
 
-### 2.3 What the attacker is NOT given
+- Full control of the network: intercept, block, replay, reorder, construct
+  new messages from known values via the public equational theory (pairing,
+  hashing, the public verify predicates, etc.).
+- **No** classical or PQ secret key is compromised.
+- Can trigger the honest TLS server process to run a full, legitimate
+  handshake (so a genuine composite `CertificateVerify` is observable on the
+  wire) — standard "attacker can talk to honest participants" assumption, not
+  a special capability.
+- Can trigger the honest Context-B process on attacker-chosen input bytes
+  (models "attacker can present any bitstring to the other verifier," e.g.
+  submit it as a document to be checked) — this is what makes Context B
+  reachable by an extracted component at all.
 
-- No ML-DSA secret key or forgery equation, ever (§2.2).
-- No ability to break `PH` (collision-free, opaque hash function symbol).
-- No compromise of `S`'s or `C`'s internal randomness/session state beyond standard
-  Dolev-Yao network control.
-- No TLS-version-downgrade capability (out of scope; RFC 8446's own
-  `ServerHello.random` sentinel is a separate, already-analyzed mechanism — README §3).
+This tier alone is expected to produce the Q2/Q3 attack trace in VULNERABLE
+(§4 below): intercept the real composite signature, split off `tradSig`,
+replay `(M'_TLS, tradSig)` to Context B verbatim. No forgery is involved —
+`tradSig` is a genuinely-produced signature; the attack is pure splicing +
+cross-context replay, which is exactly Weak Non-Separability
+(`draft-ietf-lamps-pq-composite-sigs-19` §9.2.3, citing Bindel–Hale
+eprint 2023/423 for the WNS/SNS definitions) made exploitable by `ctx=""`
+removing the one context-binding field the parent draft provides.
 
-## 3. Assets / security goals modeled as events and queries
+### Tier 1 — + quantum-broken classical component (secondary / escalation model)
 
-- `Signed(S, M', mldsaSig, tradSig)` — event raised when `S` honestly produces a
-  composite signature over `M'` inside the TLS flow.
-- `AcceptedComposite(C, S, M)` — event raised when `C` accepts a composite
-  `CertificateVerify` from `S` over TLS message `M`. Feeds **Q1**.
-- `AcceptedOtherContext(V_other, tradPK, m)` — event raised when `V_other` accepts a
-  bare traditional signature over some `m`. Feeds **Q2**: the query asks whether this
-  event can be reached with an `m`/signature pair that was never an output of `S`'s own,
-  intentional, `V_other`-context signing — i.e., it only ever existed as the traditional
-  half of a *TLS* composite signature (or was outright forged post-quantum-break).
-- `PeerAuthenticatedAs(entity, id)` — event raised when a verifier concludes it has
-  authenticated `id`. Feeds **Q3**: reachable only for `id`s the attacker legitimately
-  controls (i.e., ties Q2's cross-context acceptance to an actual impersonation
-  conclusion, not just an abstract "signature accepted somewhere" fact).
-- A deliberately-public deliberately-leaked value (e.g., `event(LeakedForNegativeControl)`
-  / `out(pub, secretButPublished)`) whose secrecy query is the negative control — MUST
-  be FALSE in every variant, or the model's queries are not discriminating
-  (property-map.md §2, negative-control row).
+- Everything in Tier 0, **plus**: the attacker obtains `tradSK` for the
+  identity under study (modeled as a straight secret-key leak, mirroring the
+  `combineWeak` pattern used in prior IKEv2 symbolic work — see README §5.3),
+  or equivalently an unrestricted `forgeTrad(pk, m) -> sig` reduction. This
+  models "a quantum computer breaks the classical primitive," in line with
+  README Non-Goal #3 (we do not model real quantum math; the break is an
+  abstract attacker-capability rule).
+- `ML-DSA` remains unbreakable in **both** tiers — that is the entire premise
+  of the hybrid, and is what keeps Q1 TRUE throughout (see `property-map.md`).
 
-## 4. VULNERABLE vs FIXED-prefix vs FIXED-ctx — precisely what differs
+Tier 1 is used for a **separate, clearly-labeled** query/discussion, not for
+the headline VULNERABLE trace: it shows that once the classical component is
+quantum-broken, the same `ctx=""`/no-Prefix gap turns "attacker must wait for
+and intercept a real handshake" into "attacker can manufacture
+composite-shaped forgeries for Context B at will," i.e. the WNS gap
+*compounds* with quantum-breaking rather than *requiring* it. Framing this
+correctly (Tier 0 = the novel protocol-level finding; Tier 1 = an amplifier,
+already implicit in Bindel–Hale-style analysis) is required by the Honesty
+rule in README §0 — do not present the Tier-1 result as if it were the
+headline finding, and do not let Tier-1's presence be mistaken for "the
+attack needs broken crypto."
 
-Single, minimal, auditable diff per README §5.4 / §7 gate 4:
+---
+
+## 3. What is explicitly OUT of the attacker's reach (assumptions)
+
+- ML-DSA `Sign`/`Verify` are treated as black-box, unforgeable-without-the-key
+  symbols in both tiers (README Non-Goal #5, §5.3).
+- No TLS *version* downgrade capability is modeled (README Non-Goal #2) — the
+  attacker never causes negotiation of TLS 1.2; `ServerHello.random` downgrade
+  sentinel machinery is out of scope.
+- No compromise of the ML-DSA secret key, ever — if this were allowed the
+  composite AND-mode verifier itself would trivially fail, which is a
+  different (uninteresting, already well-understood) claim than
+  non-separability.
+- The attacker cannot make Context A's TLS verifier accept anything other
+  than a fully-valid composite signature (both components correct under
+  `M'_TLS`) — Q1 exists to confirm this stays true; the interesting failure is
+  entirely at Context B.
+- Component key generation freshness (`draft-ietf-lamps-pq-composite-sigs-19`
+  §3.1) is assumed to hold *within* the composite key pair itself — the
+  violated assumption under study is specifically the **cross-protocol**
+  reuse of `tradPK` between Context A and Context B (§9.3), not reuse between
+  the two components of one composite key.
+
+---
+
+## 4. VULNERABLE vs FIXED, restated as capability differences
 
 | | VULNERABLE | FIXED-prefix | FIXED-ctx |
 |---|---|---|---|
-| Outer `ctx` used by `S` in TLS composite | `""` | `""` | non-empty, TLS-session-bound (e.g. bound to the transcript hash or a session nonce) |
-| `V_other`'s `Trad.Verify` wrapper | accepts any `m` | **rejects** any `m` starting with `Prefix` (lamps §9.4 guard) | accepts any `m` (unchanged — irrelevant once ctx-binding closes the gap upstream) |
-| Effect on `M'` seen by `V_other` | `M' = Prefix‖Label‖0‖""‖PH(M)` — starts with `Prefix`, no session binding | same `M'` shape, but now rejected at `V_other` before signature check | `M' = Prefix‖Label‖len(ctx)‖ctx‖PH(M)` with session-bound `ctx` — even if `V_other` accepts it, it cannot be *reused for a different session* because `ctx` differs per session |
-| Quantum-break capability | ON | ON | ON |
+| `ctx` used in `M'` | `""` | `""` | non-empty, TLS-session-bound (e.g. `H(transcript)` or a fixed `"tls13-certificate-verify"` label distinct per session) |
+| Context B's `Trad.Verify` checks for leading `Prefix` | no | **yes — rejects** | no (not needed; see below) |
+| Effect on Tier-0 splice-replay trace | succeeds (Q2/Q3 FALSE) | Context B rejects any `X` starting with `Prefix`, and every genuine `M'_TLS` starts with `Prefix` by construction (§2.2), so the spliced replay is rejected (Q2/Q3 TRUE) | the spliced `M'_TLS` still starts with `Prefix` but Context B doesn't check that; instead, `M'_TLS` now embeds a session-bound `ctx` that a *different* session/context cannot regenerate, so replaying the exact bytes into Context B only succeeds if Context B happens to expect that literal (session-bound, hence effectively unique) `ctx` value — i.e. non-separability is regained via unforgeable context-binding rather than a format guard (Q2/Q3 TRUE) |
 
-Both FIXED variants must be tested with the SAME quantum-break capability enabled as
-VULNERABLE — the fix must close the gap under the *strongest* attacker considered, not
-merely remove the attacker's power. This is the discipline that makes Q2/Q3 TRUE in
-FIXED variants meaningful rather than vacuous.
+This table is the literal spec for the "single small diff" discipline
+required by README §5.4 across the three `.pv` files.
 
-## 5. Explicitly out of scope (mirrors README §3)
+---
 
-- TLS 1.3→1.2 version downgrade.
-- Real post-quantum/lattice mathematics — `mldsaSK` compromise is never modeled; the
-  classical break is a symbolic capability switch, not a cryptanalytic derivation.
-- Full O-RAN protocol stack (srsRAN/FlexRIC) — O-RAN motivates *why* `V_other` existing
-  with a reused classical key is realistic (multi-vendor interfaces, shared PKI across
-  A1/O1/O2), not something modeled mechanically.
-- Re-deriving ML-DSA/ECDSA internals — both are opaque `sign`/`verify` symbols.
+## 5. Traceability
+
+Every capability and every table cell above must be cited to a draft section
+or explicitly marked "modeling choice, not spec-derived" — enforced in
+`property-map.md`. No query may be written before its corresponding row here
+has a citation.
