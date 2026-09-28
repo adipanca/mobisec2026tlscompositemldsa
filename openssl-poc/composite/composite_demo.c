@@ -27,6 +27,8 @@
  *   split_sig     <out_prefix>                          (attacker step: extract tradSig + M')
  *   context_b     <keydir> <mprime_file> <tradsig_file> <bare|prefix_guard|ctx_aware> [expected_ctx_hex]
  *   sig_sizes     <out_prefix>                           (print component + total sizes)
+ *   bench         <keydir> <vulnerable|fixed_prefix|fixed_ctx> <iterations>
+ *                 (prints CSV rows: variant,trial,sign_us,verify_us,guard_us)
  */
 
 #include <stdio.h>
@@ -388,6 +390,91 @@ static void cmd_context_b(const char *keydir, const char *mprime_path, const cha
     free(x); free(sigbuf);
 }
 
+/* README SS8 "CPU overhead": sign+verify cost of CertificateVerify,
+ * isolated from network, N iterations; plus the isolated extra cost of
+ * the prefix-guard / ctx structural check at Context B (expected
+ * negligible -- this quantifies that expectation rather than assuming
+ * it). variant in {vulnerable, fixed_prefix, fixed_ctx}. Prints CSV
+ * rows to stdout: variant,trial,sign_us,verify_us,guard_us */
+static double now_us(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e6 + ts.tv_nsec / 1e3;
+}
+
+static void cmd_bench(const char *keydir, const char *variant, int iters) {
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/trad_sk.pem", keydir);
+    EVP_PKEY *tradSK = ecdsa_load_priv(path);
+    snprintf(path, sizeof(path), "%s/trad_pk.pem", keydir);
+    EVP_PKEY *tradPK = ecdsa_load_pub(path);
+    size_t mldsa_sk_len, mldsa_pk_len;
+    snprintf(path, sizeof(path), "%s/mldsa_sk.bin", keydir);
+    uint8_t *mldsaSK = read_file(path, &mldsa_sk_len);
+    snprintf(path, sizeof(path), "%s/mldsa_pk.bin", keydir);
+    uint8_t *mldsaPK = read_file(path, &mldsa_pk_len);
+    OQS_SIG *sig = OQS_SIG_new(OQS_ALG);
+
+    const char *ctx_mode = "empty";
+    const char *guard_mode = "bare";
+    if (strcmp(variant, "vulnerable") == 0) { ctx_mode = "empty"; guard_mode = "bare"; }
+    else if (strcmp(variant, "fixed_prefix") == 0) { ctx_mode = "empty"; guard_mode = "prefix_guard"; }
+    else if (strcmp(variant, "fixed_ctx") == 0) { ctx_mode = "session"; guard_mode = "ctx_aware"; }
+    else die("variant must be vulnerable|fixed_prefix|fixed_ctx");
+
+    size_t prefix_len = strlen(PREFIX);
+    size_t label_len = strlen(LABEL);
+    uint8_t expected_ctx[16] = {0}; /* fixed_ctx's ctx_aware guard: any fixed value works for timing */
+
+    for (int i = 0; i < iters; i++) {
+        uint8_t ctx[255]; uint8_t ctx_len;
+        if (strcmp(ctx_mode, "empty") == 0) ctx_len = 0;
+        else { ctx_len = 16; if (RAND_bytes(ctx, ctx_len) != 1) die("RAND_bytes"); }
+
+        size_t mtls_len; uint8_t *mtls = build_m_tls(&mtls_len);
+        uint8_t ph[64]; ph_sha512(mtls, mtls_len, ph);
+        size_t mprime_len; uint8_t *mprime = build_mprime(ctx, ctx_len, ph, 64, &mprime_len);
+
+        double t0 = now_us();
+        uint8_t *mldsaSig = malloc(sig->length_signature);
+        size_t mldsaSig_len;
+        OQS_SIG_sign_with_ctx_str(sig, mldsaSig, &mldsaSig_len, mprime, mprime_len,
+                                   (const uint8_t *)LABEL, strlen(LABEL), mldsaSK);
+        size_t tradSig_len;
+        uint8_t *tradSig = ecdsa_sign(tradSK, mprime, mprime_len, &tradSig_len);
+        double t1 = now_us();
+
+        OQS_SIG_verify_with_ctx_str(sig, mprime, mprime_len, mldsaSig, mldsaSig_len,
+                                     (const uint8_t *)LABEL, strlen(LABEL), mldsaPK);
+        ecdsa_verify(tradPK, mprime, mprime_len, tradSig, tradSig_len);
+        double t2 = now_us();
+
+        /* isolated guard cost: structural check only, matching
+         * cmd_context_b's logic exactly, timed on its own without the
+         * tradVerify call that follows it in the real flow. */
+        volatile int reject = 0;
+        if (strcmp(guard_mode, "prefix_guard") == 0) {
+            reject = (mprime_len >= prefix_len && memcmp(mprime, PREFIX, prefix_len) == 0);
+        } else if (strcmp(guard_mode, "ctx_aware") == 0) {
+            if (mprime_len >= prefix_len + label_len + 1) {
+                uint8_t got_ctx_len = mprime[prefix_len + label_len];
+                reject = !(got_ctx_len == sizeof(expected_ctx) &&
+                           memcmp(mprime + prefix_len + label_len + 1, expected_ctx, sizeof(expected_ctx)) == 0);
+            } else reject = 1;
+        }
+        double t3 = now_us();
+        (void)reject;
+
+        printf("%s,%d,%.3f,%.3f,%.3f\n", variant, i, t1 - t0, t2 - t1, t3 - t2);
+
+        free(mtls); free(mprime); free(mldsaSig); free(tradSig);
+    }
+
+    OQS_SIG_free(sig);
+    EVP_PKEY_free(tradSK); EVP_PKEY_free(tradPK);
+    free(mldsaSK); free(mldsaPK);
+}
+
 static void cmd_sig_sizes(const char *out_prefix) {
     char path[1024]; size_t len;
     snprintf(path, sizeof(path), "%s.mldsasig", out_prefix);
@@ -398,7 +485,7 @@ static void cmd_sig_sizes(const char *out_prefix) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) die("usage: composite_demo <keygen|sign_tls|verify_tls|split_sig|context_b|sig_sizes> ...");
+    if (argc < 2) die("usage: composite_demo <keygen|sign_tls|verify_tls|split_sig|context_b|sig_sizes|bench> ...");
     OQS_init();
 
     if (strcmp(argv[1], "keygen") == 0 && argc == 3) {
@@ -413,6 +500,8 @@ int main(int argc, char **argv) {
         cmd_context_b(argv[2], argv[3], argv[4], argv[5], argc == 7 ? argv[6] : NULL);
     } else if (strcmp(argv[1], "sig_sizes") == 0 && argc == 3) {
         cmd_sig_sizes(argv[2]);
+    } else if (strcmp(argv[1], "bench") == 0 && argc == 5) {
+        cmd_bench(argv[2], argv[3], atoi(argv[4]));
     } else {
         die("bad arguments");
     }

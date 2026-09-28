@@ -1,0 +1,30 @@
+== keygen ==
+keygen OK: ECDSA P-256 + ML-DSA-65 (pk=1952B sk=4032B) written to /tmp/cc-poc-run2/keys
+
+== VULNERABLE: ctx="", bare Context B ==
+sign_tls (empty) OK: |M_tls|=130 |ctx|=0 |M'|=130 |mldsaSig|=3309 |tradSig|=71
+verify_tls: mldsaVerify=OK tradVerify=OK => composite AND-mode: ACCEPT
+split_sig: /tmp/cc-poc-run2/out/vuln.mprime and /tmp/cc-poc-run2/out/vuln.tradsig ARE the extracted (X, sig) pair -- no operation needed, an eavesdropper already has both in plaintext.
+context_b[bare]: ACCEPT (tradVerify succeeded)
+PASS: VULNERABLE splice/replay vs bare Context B (expected accept, got accept)
+
+== FIXED-prefix: ctx="" (same signed material), prefix_guard Context B ==
+context_b[prefix_guard]: input starts with composite Prefix (SS9.4 guard)
+PASS: FIXED-prefix splice/replay vs prefix_guard Context B (expected reject, got reject)
+
+== FIXED-ctx: session-bound ctx, ctx_aware Context B ==
+sign_tls (session) OK: |M_tls|=130 |ctx|=16 |M'|=146 |mldsaSig|=3309 |tradSig|=70
+context_b[ctx_aware]: ctx value mismatch
+PASS: FIXED-ctx splice/replay vs ctx_aware Context B (wrong ctx, i.e. the TLS material used against a genuinely different application) (expected reject, got reject)
+context_b[ctx_aware]: ACCEPT (tradVerify succeeded)
+PASS: FIXED-ctx: ctx_aware Context B, matching ctx (legitimate, not an attack -- sanity check the guard isn't just rejecting everything) (expected accept, got accept)
+
+== FIXED-ctx-bare: SAME session-bound-ctx material, but a BARE Context B (asymmetry finding) ==
+context_b[bare]: ACCEPT (tradVerify succeeded)
+PASS: FIXED-ctx material replayed against a BARE (non-ctx-aware) Context B -- ctx-binding alone provides NO protection here (expected accept, got accept)
+
+== Signature sizes ==
+mldsaSig=3309 tradSig=71 composite_total=3380
+mldsaSig=3309 tradSig=70 composite_total=3379
+
+5 passed, 0 failed. Full log: /tmp/cc-poc-run2/splice_replay.log
