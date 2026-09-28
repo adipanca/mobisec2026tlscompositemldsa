@@ -1,0 +1,104 @@
+# OpenSSL / oqs-provider setup notes
+
+Status: Phase 5 (README §7 step 5). Read this before touching
+`openssl-poc/certs/`, `server.sh`, or `client.sh` — it records a finding
+that changes the shape of the rest of Phase 5/6, per README §10's Honesty
+Exits clause.
+
+## What's installed and how (reproducible)
+
+All builds are local-prefix (no root/sudo available in this environment).
+
+- **ProVerif 2.05**: built from source (`https://proverif.inria.fr/proverif2.05.tar.gz`),
+  `./build -nointeract` (skips the optional GTK-based interactive simulator,
+  which needs `libgtk2.0-dev` we don't have and don't need — the core
+  `proverif` CLI has no GTK dependency). Installed to `~/bin/proverif`.
+  OCaml toolchain via opam 2.2.1 (prebuilt binary, since the opam shell
+  installer wants an interactive tty and/or `/usr/local/bin`), switch
+  `default` = `ocaml-base-compiler.5.2.0`.
+- **liboqs**: `git clone --depth 1 https://github.com/open-quantum-safe/liboqs.git`
+  (shallow, so no fixed tag — pin: commit `b196b57aa615c84d62cbf6a59a8bfc294e6747dd`,
+  fetched 2026-09-28). Built with
+  `cmake -GNinja -DCMAKE_BUILD_TYPE=Release -DOQS_BUILD_ONLY_LIB=ON -DOQS_DIST_BUILD=ON`,
+  installed to `openssl-poc/setup/oqs-install` (gitignored — rebuild via
+  the commands above; the build tree itself is deleted after `ninja
+  install` to save disk, since space is tight in this environment).
+  ML-DSA-44/65/87 confirmed present (`sig_ml_dsa.h`, `OQS_SIG_alg_ml_dsa_65`
+  etc.)
+- **oqs-provider**: `git clone --depth 1 https://github.com/open-quantum-safe/oqs-provider.git`
+  (pin: commit `36cafae022c15408e251b28cdcf0dba741f96709`, fetched
+  2026-09-28, no tag on this exact commit — it's past `0.12.0-rc2`).
+  System OpenSSL used throughout: 3.0.13 (Ubuntu 24.04 `libssl-dev`
+  package) — no need to build our own OpenSSL, oqs-provider builds
+  against system headers fine.
+
+## Critical finding: oqs-provider no longer ships Composite ML-DSA
+
+`oqs-provider`'s current `main` branch **does not expose any composite
+signature algorithm** (no `mldsa*_ecdsa*`, `*_mldsa*` hybrid names, etc.
+in `oqs-template/generate.yml` — only pure ML-DSA-44/65/87 and other
+single-algorithm PQ schemes). Checked directly:
+
+```
+$ grep -n -iE "mldsa.*(ecdsa|rsa|ed25519|ed448)|composite" oqs-template/generate.yml
+(no output)
+```
+
+`RELEASE.md` confirms this is a deliberate, recent removal, not an
+oversight in our search:
+
+> "This release of oqsprovider removes support for composite signatures."
+> — PR #687, "Remove Composite Signature logic, templating, and
+> documentation" (`baentsch`, `praveksharma`)
+
+Digging into `RELEASE.md` history, oqs-provider *did* carry composite
+signature support in older releases, but it tracked
+`draft-ietf-lamps-pq-composite-sigs` **version 02** (per RELEASE.md:
+"Updates the implementation of draft-ietf-lamps-pq-composite-sigs from
+version 01 to version 02" — years behind the **version 19** this project
+is grounded in, per `docs/property-map.md`). Building an old oqs-provider
+release would not validate the current draft's Prefix/Label/ctx
+combiner (`M' = Prefix || Label || len(ctx) || ctx || PH(M)` is a
+version-19-era construction) — it would validate a different,
+long-superseded wire format, which would misrepresent what was actually
+tested.
+
+### Decision (per README §10 Honesty Exits, applied as written)
+
+> "If oqs-provider does not (yet) expose composite ML-DSA in a usable
+> form, narrow the OpenSSL phase to a controlled reproduction (custom
+> composite wrapper over pure ML-DSA + ECDSA via the library) and
+> document it as such — do not claim production-stack validation you
+> did not do."
+
+This project takes exactly that path:
+
+- **PQ component**: liboqs's `OQS_SIG_alg_ml_dsa_65` (real ML-DSA-65,
+  current FIPS 204 implementation via liboqs — this part IS a real,
+  current, standard library, not a simulation).
+- **Classical component**: OpenSSL 3.0.13's `EVP_PKEY` ECDSA P-256
+  (real, current OpenSSL — also not a simulation).
+- **Composite combiner** (`M'` construction, AND-mode verify, the
+  Prefix/Label/ctx wrapper, the Context-B prefix-guard/ctx-binding
+  fixes): a small, purpose-built wrapper in `openssl-poc/composite/`
+  implementing `draft-ietf-lamps-pq-composite-sigs-19` §3.2/§3.3
+  directly against liboqs + OpenSSL's APIs. This is the part that is
+  **not** "production oqs-provider code" and is reported as such
+  everywhere in RESULTS.md — what's being validated at this phase is
+  "does the combiner-level vulnerability reproduce against real
+  ML-DSA-65 + real ECDSA-P256 signature bytes and real OpenSSL EVP
+  verification calls", not "does an off-the-shelf, standards-track TLS
+  stack ship this bug." The TLS handshake integration
+  (`server.sh`/`client.sh`) drives this wrapper rather than a native
+  oqs-provider composite `SignatureScheme` negotiation, for the same
+  reason.
+- Every script and RESULTS.md section touching this phase says
+  "controlled reproduction" explicitly, per the Honesty rule (README §0).
+
+This does **not** block Phase 5/6 — it changes what "OpenSSL phase" means
+from "run oqs-provider's built-in composite mode" to "call real ML-DSA-65
++ real ECDSA-P256 primitives through a combiner we wrote and audited
+against the same draft sections as the ProVerif model." The ProVerif
+Q1/Q2/Q3 correspondence still gets a real-implementation counterpart;
+it's just implemented one layer down from where README §5 originally
+assumed it would be.
