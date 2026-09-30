@@ -1,0 +1,340 @@
+Process 0 (that is, the initial process):
+{1}new mlskS: mldsask;
+{2}new trskS: tradsk;
+{3}new mlskC: mldsask;
+{4}new trskC: tradsk;
+{5}new skBS: tradsk;
+{6}new skBC: tradsk;
+{7}out(net, (mldsaPk(mlskS),tradPk(trskS),mldsaPk(mlskC),tradPk(trskC)));
+{8}out(net, (tradPk(skBS),tradPk(skBC)));
+(
+    {9}!
+    {10}let mlskS_1: mldsask = mlskS in
+    {11}let trskS_1: tradsk = trskS in
+    {12}let mlpkC: mldsapk = mldsaPk(mlskC) in
+    {13}let trpkC: tradpk = tradPk(trskC) in
+    {14}let certS: bitstring = cert(mldsaPk(mlskS_1),tradPk(trskS_1)) in
+    {15}let certC: bitstring = cert(mlpkC,trpkC) in
+    {16}in(net, rc: bitstring);
+    {17}new rs: bitstring;
+    {18}let rs_1: bitstring = rs in
+    {19}let ctx: bitstring = emptyCtx in
+    {20}let contentS: bitstring = cvContent(serverRole,H((rc,rs,certS))) in
+    {21}let mp: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentS)) in
+    {22}let sigS: bitstring = compose(mldsaSign(mlskS_1,mp,labelConst),tradSign(trskS_1,mp)) in
+    {23}event SignedTLS(contentS);
+    {24}out(net, (rs,sigS));
+    {25}in(net, sigC: bitstring);
+    {26}let contentC: bitstring = cvContent(clientRole,H((rc,rs,certS,sigS,certC))) in
+    {27}let mp_1: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentC)) in
+    {28}let okML: bitstring = catch-fail(mldsaVerify(mlpkC,mp_1,labelConst,projML(sigC))) in
+    {29}let v: bool = not-caught-fail(okML) in
+    {30}let okT: bitstring = (if v then catch-fail(tradVerify(trpkC,mp_1,projT(sigC))) else caught-fail) in
+    {31}let v_1: bool = not-caught-fail(okT) in
+    {32}let okC: bool = (if v then (if v_1 then true else fail-any_type) else fail-any_type) in
+    {33}event PeerAcceptsTLS(contentC)
+) | (
+    {34}!
+    {35}let mlskC_1: mldsask = mlskC in
+    {36}let trskC_1: tradsk = trskC in
+    {37}let mlpkS: mldsapk = mldsaPk(mlskS) in
+    {38}let trpkS: tradpk = tradPk(trskS) in
+    {39}let certS_1: bitstring = cert(mlpkS,trpkS) in
+    {40}let certC_1: bitstring = cert(mldsaPk(mlskC_1),tradPk(trskC_1)) in
+    {41}new rc_1: bitstring;
+    {42}out(net, rc_1);
+    {43}in(net, (rs_2: bitstring,sigS_1: bitstring));
+    {44}let rc_2: bitstring = rc_1 in
+    {45}let ctx_1: bitstring = emptyCtx in
+    {46}let contentS_1: bitstring = cvContent(serverRole,H((rc_1,rs_2,certS_1))) in
+    {47}let mp_2: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentS_1)) in
+    {48}let okML_1: bitstring = catch-fail(mldsaVerify(mlpkS,mp_2,labelConst,projML(sigS_1))) in
+    {49}let v_2: bool = not-caught-fail(okML_1) in
+    {50}let okT_1: bitstring = (if v_2 then catch-fail(tradVerify(trpkS,mp_2,projT(sigS_1))) else caught-fail) in
+    {51}let v_3: bool = not-caught-fail(okT_1) in
+    {52}let okS: bool = (if v_2 then (if v_3 then true else fail-any_type) else fail-any_type) in
+    {53}event PeerAcceptsTLS(contentS_1);
+    {54}let contentC_1: bitstring = cvContent(clientRole,H((rc_1,rs_2,certS_1,sigS_1,certC_1))) in
+    {55}let mp_3: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentC_1)) in
+    {56}let sigC_1: bitstring = compose(mldsaSign(mlskC_1,mp_3,labelConst),tradSign(trskC_1,mp_3)) in
+    {57}event SignedTLS(contentC_1);
+    {58}out(net, sigC_1)
+) | (
+    {59}!
+    {60}let skB: tradsk = skBS in
+    {61}let id: bitstring = idBS in
+    {62}new payload: bitstring;
+    {63}let mB: bitstring = buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload)) in
+    {64}let sB: bitstring = tradSign(skB,mB) in
+    {65}event IntendedForContextB(mB,sB);
+    {66}event IntendedAuthContextB(id,mB);
+    {67}out(net, (mB,sB))
+) | (
+    {68}!
+    {69}let skB_1: tradsk = skBC in
+    {70}let id_1: bitstring = idBC in
+    {71}new payload_1: bitstring;
+    {72}let mB_1: bitstring = buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_1)) in
+    {73}let sB_1: bitstring = tradSign(skB_1,mB_1) in
+    {74}event IntendedForContextB(mB_1,sB_1);
+    {75}event IntendedAuthContextB(id_1,mB_1);
+    {76}out(net, (mB_1,sB_1))
+) | (
+    {77}!
+    {78}let pkB: tradpk = tradPk(skBS) in
+    {79}let id_2: bitstring = idBS in
+    {80}in(net, (m: bitstring,s: bitstring));
+    {81}let buildMprime(=prefixConst,=labelConst,=ctxOtherConst,p: bitstring) = m in
+    {82}let y: bitstring = tradVerify(pkB,m,s) in
+    {83}event ContextBAccepts(m,s);
+    {84}event AuthenticatedViaContextB(id_2,m)
+) | (
+    {85}!
+    {86}let pkB_1: tradpk = tradPk(skBC) in
+    {87}let id_3: bitstring = idBC in
+    {88}in(net, (m_1: bitstring,s_1: bitstring));
+    {89}let buildMprime(=prefixConst,=labelConst,=ctxOtherConst,p_1: bitstring) = m_1 in
+    {90}let y_1: bitstring = tradVerify(pkB_1,m_1,s_1) in
+    {91}event ContextBAccepts(m_1,s_1);
+    {92}event AuthenticatedViaContextB(id_3,m_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new mlskS: mldsask;
+{2}new trskS: tradsk;
+{3}new mlskC: mldsask;
+{4}new trskC: tradsk;
+{5}new skBS: tradsk;
+{6}new skBC: tradsk;
+{7}out(net, (mldsaPk(mlskS),tradPk(trskS),mldsaPk(mlskC),tradPk(trskC)));
+{8}out(net, (tradPk(skBS),tradPk(skBC)));
+(
+    {9}!
+    {16}in(net, rc: bitstring);
+    {17}new rs: bitstring;
+    {11}let trskS_1: tradsk = trskS in
+    {10}let mlskS_1: mldsask = mlskS in
+    {14}let certS: bitstring = cert(mldsaPk(mlskS_1),tradPk(trskS_1)) in
+    {20}let contentS: bitstring = cvContent(serverRole,H((rc,rs,certS))) in
+    {23}event SignedTLS(contentS);
+    {19}let ctx: bitstring = emptyCtx in
+    {21}let mp: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentS)) in
+    {22}let sigS: bitstring = compose(mldsaSign(mlskS_1,mp,labelConst),tradSign(trskS_1,mp)) in
+    {24}out(net, (rs,sigS));
+    {25}in(net, sigC: bitstring);
+    {13}let trpkC: tradpk = tradPk(trskC) in
+    {12}let mlpkC: mldsapk = mldsaPk(mlskC) in
+    {15}let certC: bitstring = cert(mlpkC,trpkC) in
+    {26}let contentC: bitstring = cvContent(clientRole,H((rc,rs,certS,sigS,certC))) in
+    {27}let mp_1: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentC)) in
+    {28}let okML: bitstring = catch-fail(mldsaVerify(mlpkC,mp_1,labelConst,projML(sigC))) in
+    {29}let v: bool = not-caught-fail(okML) in
+    {30}let okT: bitstring = (if v then catch-fail(tradVerify(trpkC,mp_1,projT(sigC))) else caught-fail) in
+    {31}let v_1: bool = not-caught-fail(okT) in
+    {32}let okC: bool = (if v then (if v_1 then true else fail-any_type) else fail-any_type) in
+    {33}event PeerAcceptsTLS(contentC)
+) | (
+    {34}!
+    {41}new rc_1: bitstring;
+    {42}out(net, rc_1);
+    {43}in(net, (rs_2: bitstring,sigS_1: bitstring));
+    {38}let trpkS: tradpk = tradPk(trskS) in
+    {37}let mlpkS: mldsapk = mldsaPk(mlskS) in
+    {39}let certS_1: bitstring = cert(mlpkS,trpkS) in
+    {46}let contentS_1: bitstring = cvContent(serverRole,H((rc_1,rs_2,certS_1))) in
+    {45}let ctx_1: bitstring = emptyCtx in
+    {47}let mp_2: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentS_1)) in
+    {48}let okML_1: bitstring = catch-fail(mldsaVerify(mlpkS,mp_2,labelConst,projML(sigS_1))) in
+    {49}let v_2: bool = not-caught-fail(okML_1) in
+    {50}let okT_1: bitstring = (if v_2 then catch-fail(tradVerify(trpkS,mp_2,projT(sigS_1))) else caught-fail) in
+    {51}let v_3: bool = not-caught-fail(okT_1) in
+    {52}let okS: bool = (if v_2 then (if v_3 then true else fail-any_type) else fail-any_type) in
+    {53}event PeerAcceptsTLS(contentS_1);
+    {36}let trskC_1: tradsk = trskC in
+    {35}let mlskC_1: mldsask = mlskC in
+    {40}let certC_1: bitstring = cert(mldsaPk(mlskC_1),tradPk(trskC_1)) in
+    {54}let contentC_1: bitstring = cvContent(clientRole,H((rc_1,rs_2,certS_1,sigS_1,certC_1))) in
+    {57}event SignedTLS(contentC_1);
+    {55}let mp_3: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentC_1)) in
+    {56}let sigC_1: bitstring = compose(mldsaSign(mlskC_1,mp_3,labelConst),tradSign(trskC_1,mp_3)) in
+    {58}out(net, sigC_1)
+) | (
+    {59}!
+    {62}new payload: bitstring;
+    {63}let mB: bitstring = buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload)) in
+    {60}let skB: tradsk = skBS in
+    {64}let sB: bitstring = tradSign(skB,mB) in
+    {65}event IntendedForContextB(mB,sB);
+    {61}let id: bitstring = idBS in
+    {66}event IntendedAuthContextB(id,mB);
+    {67}out(net, (mB,sB))
+) | (
+    {68}!
+    {71}new payload_1: bitstring;
+    {72}let mB_1: bitstring = buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_1)) in
+    {69}let skB_1: tradsk = skBC in
+    {73}let sB_1: bitstring = tradSign(skB_1,mB_1) in
+    {74}event IntendedForContextB(mB_1,sB_1);
+    {70}let id_1: bitstring = idBC in
+    {75}event IntendedAuthContextB(id_1,mB_1);
+    {76}out(net, (mB_1,sB_1))
+) | (
+    {77}!
+    {80}in(net, (m: bitstring,s: bitstring));
+    {81}let buildMprime(=prefixConst,=labelConst,=ctxOtherConst,p: bitstring) = m in
+    {78}let pkB: tradpk = tradPk(skBS) in
+    {82}let y: bitstring = tradVerify(pkB,m,s) in
+    {83}event ContextBAccepts(m,s);
+    {79}let id_2: bitstring = idBS in
+    {84}event AuthenticatedViaContextB(id_2,m)
+) | (
+    {85}!
+    {88}in(net, (m_1: bitstring,s_1: bitstring));
+    {89}let buildMprime(=prefixConst,=labelConst,=ctxOtherConst,p_1: bitstring) = m_1 in
+    {86}let pkB_1: tradpk = tradPk(skBC) in
+    {90}let y_1: bitstring = tradVerify(pkB_1,m_1,s_1) in
+    {91}event ContextBAccepts(m_1,s_1);
+    {87}let id_3: bitstring = idBC in
+    {92}event AuthenticatedViaContextB(id_3,m_1)
+)
+
+-- Query event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c))
+goal reachable: b-event(SignedTLS(cvContent(clientRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[])),compose(mldsaSign(mlskS[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))),labelConst[]),tradSign(trskS[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))))),cert(mldsaPk(mlskC[]),tradPk(trskC[]))))))) && b-event(SignedTLS(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))) -> event(PeerAcceptsTLS(cvContent(clientRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[])),compose(mldsaSign(mlskS[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))),labelConst[]),tradSign(trskS[],buildMprime(prefixConst[],labelConst[],emptyCtx[],PH(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))))),cert(mldsaPk(mlskC[]),tradPk(trskC[])))))))
+Abbreviations:
+rc_3 = rc_1[!1 = @sid]
+rs_3 = rs[rc = rc_3,!1 = @sid_1]
+goal reachable: b-event(SignedTLS(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[]))))))) -> event(PeerAcceptsTLS(cvContent(serverRole[],H((rc_3,rs_3,cert(mldsaPk(mlskS[]),tradPk(trskS[])))))))
+Abbreviations:
+rc_3 = rc_1[!1 = @sid]
+rs_3 = rs[rc = rc_3,!1 = @sid_1]
+RESULT event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)) is true.
+-- Query event(ContextBAccepts(m_2,s_2)) ==> event(IntendedForContextB(m_2,s_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(ContextBAccepts(m_2,s_2)) ==> event(IntendedForContextB(m_2,s_2))
+goal reachable: b-event(IntendedForContextB(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))) -> event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))))
+Abbreviations:
+payload_2 = payload_1[!1 = @sid]
+goal reachable: b-event(IntendedForContextB(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBS[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))) -> event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBS[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))))
+Abbreviations:
+payload_2 = payload[!1 = @sid]
+RESULT event(ContextBAccepts(m_2,s_2)) ==> event(IntendedForContextB(m_2,s_2)) is true.
+-- Query event(AuthenticatedViaContextB(id_4,m_2)) ==> event(IntendedAuthContextB(id_4,m_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(AuthenticatedViaContextB(id_4,m_2)) ==> event(IntendedAuthContextB(id_4,m_2))
+goal reachable: b-event(IntendedAuthContextB(idBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))) -> event(AuthenticatedViaContextB(idBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))
+Abbreviations:
+payload_2 = payload_1[!1 = @sid]
+goal reachable: b-event(IntendedAuthContextB(idBS[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))) -> event(AuthenticatedViaContextB(idBS[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))
+Abbreviations:
+payload_2 = payload[!1 = @sid]
+RESULT event(AuthenticatedViaContextB(id_4,m_2)) ==> event(IntendedAuthContextB(id_4,m_2)) is true.
+-- Query not event(ContextBAccepts(m_2,s_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(ContextBAccepts(m_2,s_2))
+goal reachable: event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))))
+Abbreviations:
+payload_2 = payload_1[!1 = @sid]
+
+Derivation:
+Abbreviations:
+payload_2 = payload_1[!1 = @sid]
+
+1. The message (buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))) may be sent to the attacker at output {76}.
+attacker((buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))).
+
+2. By 1, the attacker may know (buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))).
+Using the function 2-proj-2-tuple the attacker may obtain tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))).
+attacker(tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))).
+
+3. By 1, the attacker may know (buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))).
+Using the function 1-proj-2-tuple the attacker may obtain buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)).
+attacker(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))).
+
+4. By 3, the attacker may know buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)).
+Using the function 4-proj-buildMprime the attacker may obtain PH(payload_2).
+attacker(PH(payload_2)).
+
+5. The attacker initially knows ctxOtherConst[].
+attacker(ctxOtherConst[]).
+
+6. The attacker initially knows labelConst[].
+attacker(labelConst[]).
+
+7. The attacker initially knows prefixConst[].
+attacker(prefixConst[]).
+
+8. By 7, the attacker may know prefixConst[].
+By 6, the attacker may know labelConst[].
+By 5, the attacker may know ctxOtherConst[].
+By 4, the attacker may know PH(payload_2).
+Using the function buildMprime the attacker may obtain buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)).
+attacker(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))).
+
+9. By 8, the attacker may know buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)).
+By 2, the attacker may know tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))).
+Using the function 2-tuple the attacker may obtain (buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))).
+attacker((buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))).
+
+10. The message (buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))) that the attacker may have by 9 may be received at input {88}.
+So event ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)))) may be executed at {91}.
+event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))).
+
+11. By 10, event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))).
+The goal is reached, represented in the following fact:
+event(ContextBAccepts(buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2)),tradSign(skBC[],buildMprime(prefixConst[],labelConst[],ctxOtherConst[],PH(payload_2))))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new mlskS: mldsask creating mlskS_2 at {1}
+
+new trskS: tradsk creating trskS_2 at {2}
+
+new mlskC: mldsask creating mlskC_2 at {3}
+
+new trskC: tradsk creating trskC_2 at {4}
+
+new skBS: tradsk creating skBS_1 at {5}
+
+new skBC: tradsk creating skBC_1 at {6}
+
+out(net, (~M,~M_1,~M_2,~M_3)) with ~M = mldsaPk(mlskS_2), ~M_1 = tradPk(trskS_2), ~M_2 = mldsaPk(mlskC_2), ~M_3 = tradPk(trskC_2) at {7}
+
+out(net, (~M_4,~M_5)) with ~M_4 = tradPk(skBS_1), ~M_5 = tradPk(skBC_1) at {8}
+
+new payload_1: bitstring creating payload_3 at {71} in copy a
+
+event IntendedForContextB(buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)),tradSign(skBC_1,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)))) at {74} in copy a
+
+event IntendedAuthContextB(idBC,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3))) at {75} in copy a
+
+out(net, (buildMprime(~M_6,~M_7,~M_8,~M_9),~M_10)) with ~M_6 = prefixConst, ~M_7 = labelConst, ~M_8 = ctxOtherConst, ~M_9 = PH(payload_3), ~M_10 = tradSign(skBC_1,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3))) at {76} in copy a
+
+in(net, (buildMprime(prefixConst,labelConst,ctxOtherConst,~M_9),~M_10)) with ~M_9 = PH(payload_3), ~M_10 = tradSign(skBC_1,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3))) at {88} in copy a_1
+
+event ContextBAccepts(buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)),tradSign(skBC_1,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)))) at {91} in copy a_1 (goal)
+
+The event ContextBAccepts(buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)),tradSign(skBC_1,buildMprime(prefixConst,labelConst,ctxOtherConst,PH(payload_3)))) is executed at {91} in copy a_1.
+A trace has been found.
+RESULT not event(ContextBAccepts(m_2,s_2)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)) is true.
+
+Query event(ContextBAccepts(m_2,s_2)) ==> event(IntendedForContextB(m_2,s_2)) is true.
+
+Query event(AuthenticatedViaContextB(id_4,m_2)) ==> event(IntendedAuthContextB(id_4,m_2)) is true.
+
+Query not event(ContextBAccepts(m_2,s_2)) is false.
+
+--------------------------------------------------------------
+

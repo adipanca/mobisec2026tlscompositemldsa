@@ -1,104 +1,109 @@
 (* ============================================================
-   tls13_certverify_vuln.pv -- VULNERABLE variant.
+   tls13_certverify_vuln.pv -- VULNERABLE variant (diagram.md §7, row 1).
 
-   ctx = "" (draft-reddy-tls-composite-mldsa-10 SS2, lines 305-311: "both
-   signing and verification MUST use an empty context string"). Context B
-   (the "other verifier", docs/threat-model.md SS1) has NO Prefix-guard.
+   TLS side: composite ctx = "" (V2; draft-reddy-tls-composite-mldsa-10
+   SS2: "both signing and verification MUST use an empty context
+   string"). Context B: BARE (diagram.md §6a) -- accepts any (m, sigma_T)
+   with Trad.Verify(pk_T, m, sigma_T) = 1, no Prefix-guard, no ctx check.
 
-   Attacker: Tier-0 only -- a standard Dolev-Yao network attacker with NO
-   key compromise (docs/threat-model.md SS2). This is deliberate: the
-   headline claim is that Gap 1 + Gap 2 are exploitable WITHOUT breaking
-   any cryptographic assumption, given key reuse between Context A (TLS)
-   and Context B.
+   Protocol (diagram.md §2, §10), mutual TLS, CertificateVerify only:
+     C -> S : r_c                                   (ClientHello)
+     S -> C : r_s, sigma_s                          (ServerHello, CertificateVerify_s)
+       content_s = cvContent(server, H(r_c, r_s, Certificate_s))
+     C -> S : sigma_c                               (CertificateVerify_c)
+       content_c = cvContent(client, H(r_c, r_s, Certificate_s, sigma_s, Certificate_c))
+     sigma = compose(ML-DSA.Sign(sk_ML, M', Label), Trad.Sign(sk_T, M'))
+     M'    = buildMprime(Prefix, Label, ctx, PH(content))
+   Context B runs for BOTH traditional keys (server pk_s,T and client
+   pk_c,T): the key-reuse misconfiguration of the threat model, on each
+   side (diagram.md §8.4, mTLS symmetry).
+
+   Attacker: Tier-0 -- Dolev-Yao network attacker, NO key compromise
+   (docs/threat-model.md SS2). Its only extra power is presenting derived
+   material to Context B, which is itself a process on the network.
 
    Run with:
-     proverif proverif/lib_composite.pvl proverif/tls13_certverify_vuln.pv
+     proverif -lib proverif/lib_composite proverif/tls13_certverify_vuln.pv
    ============================================================ *)
 
 free net: channel.
+free idS: bitstring.   (* server identity (owner of pk_s,T) *)
+free idC: bitstring.   (* client identity (owner of pk_c,T) *)
 
-(* Literal encoding of the ctx="" mandate under study. *)
+(* V2: the empty composite context, a public constant. *)
 free emptyCtx: bitstring.
 
-(* Public identity label for the single honest signer in this model
-   (README/threat-model use a minimal one-signer model; the attacker
-   implicitly represents all other, non-legitimate identities). *)
-free idA: bitstring.
+(* The composite ctx this variant uses, as a function of the handshake
+   nonces; computed BEFORE M' is built (diagram.md §8.2). *)
+letfun ctxFor(rc: bitstring, rs: bitstring) = emptyCtx.
 
 (* ---- Events ---- *)
-event SignedTLS(bitstring).              (* idA genuinely ran the TLS signing flow over M_tls *)
-event PeerAcceptsTLS(bitstring).         (* TLS peer accepted composite sig over M_tls *)
-event GenuineAuthIntentTLS(bitstring).   (* idA genuinely authenticated, via TLS, for THIS session *)
-event AuthenticatedViaTLS(bitstring).    (* consequence: id is now treated as authenticated via TLS *)
+event SignedTLS(bitstring).                       (* honest party composite-signed this content *)
+event PeerAcceptsTLS(bitstring).                  (* TLS peer accepted a composite sig over this content *)
+event ContextBAccepts(bitstring, bitstring).      (* Context B accepted (m, sigma_T) *)
+event IntendedForContextB(bitstring, bitstring).  (* NEVER emitted: no honest party signs for Context B *)
+event AuthenticatedViaContextB(bitstring).        (* Context B now treats id as authenticated *)
+event IntendedAuthContextB(bitstring).            (* NEVER emitted: no honest party authenticates to Context B *)
 
-event ContextBAccepts(bitstring, bitstring).      (* Context B accepted (x, sig) *)
-event IntendedForContextB(bitstring, bitstring).  (* NEVER emitted: idA never signs for Context B *)
-event AuthenticatedViaContextB(bitstring).        (* consequence: id is now treated as authenticated via Context B *)
-event IntendedAuthContextB(bitstring).            (* NEVER emitted: idA never intends to authenticate to Context B *)
+(* ---- Q1: composite AND-mode authentication at the genuine TLS peer
+   (both directions: content carries the role). Expected TRUE. *)
+query c: bitstring; event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)).
 
-(* ---- Q1: composite authentication sanity (README SS6, property-map SS4).
-   Expected TRUE here and in every other variant: the AND-mode composite
-   verifier at Context A is never the weak point. *)
-query m: bitstring; event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)).
+(* ---- Q2: cross-context non-separability. Expected FALSE (trace) here. *)
+query m: bitstring, s: bitstring;
+  event(ContextBAccepts(m, s)) ==> event(IntendedForContextB(m, s)).
 
-(* ---- Q2 core: cross-context non-separability (property-map SS4).
-   Expected FALSE WITH TRACE here: Context B can be made to accept
-   material that was never legitimately produced for it. *)
-query x: bitstring, s: bitstring;
-  event(ContextBAccepts(x, s)) ==> event(IntendedForContextB(x, s)).
-
-(* ---- Q3: impersonation reachability, tying Q2 to concrete impact. *)
+(* ---- Q3: impersonation reachability at the second verifier.
+   Expected FALSE (trace) here. *)
 query id: bitstring;
   event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)).
 
-(* ---- Honest TLS server (Context A signer) ----
-   Models RFC 8446 SS4.4.3's transcript-bound signing input as a fresh
-   per-session nonce -- the model does not strawman the "TLS already
-   provides domain separation" argument (draft-reddy SS2, lines 308-311):
-   this transcript binding really is present in M_tls. Q2's FALSE result
-   below shows it is not, by itself, sufficient, because Context B never
-   sees M_tls -- only the opaque M' bytes. *)
-let tlsServer(mldsaSKA: mldsask, tradSKA: tradsk) =
-  new sessionNonce: bitstring;
-  let mTls = sessionNonce in
-  let mprime = buildMprime(prefixConst, labelConst, emptyCtx, PH(mTls)) in
-  let mldsaSig = mldsaSign(mldsaSKA, mprime, labelConst) in
-  let tradSig  = tradSign(tradSKA, mprime) in
-  event SignedTLS(mTls);
-  out(net, (mTls, mldsaSig, tradSig)).
+(* ---- Server: signs CertificateVerify_s, verifies CertificateVerify_c ---- *)
+let server(mlskS: mldsask, trskS: tradsk, mlpkC: mldsapk, trpkC: tradpk) =
+  let certS = cert(mldsaPk(mlskS), tradPk(trskS)) in
+  let certC = cert(mlpkC, trpkC) in
+  in(net, rc: bitstring);
+  new rs: bitstring;
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let sigS = compositeSign(mlskS, trskS, contentS, ctx) in
+  event SignedTLS(contentS);
+  out(net, (rs, sigS));
+  in(net, sigC: bitstring);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let okC = compositeVerify(mlpkC, trpkC, contentC, ctx, sigC) in
+  event PeerAcceptsTLS(contentC).
 
-(* ---- Honest TLS peer (Context A verifier) ---- *)
-let tlsPeer(mldsaPKA: mldsapk, tradPKA: tradpk) =
-  in(net, (mIn: bitstring, mldsaSigIn: bitstring, tradSigIn: bitstring));
-  let mprime = buildMprime(prefixConst, labelConst, emptyCtx, PH(mIn)) in
-  let mA = mldsaVerify(mldsaPKA, mprime, labelConst, mldsaSigIn) in
-  let mB = tradVerify(tradPKA, mprime, tradSigIn) in
-  event PeerAcceptsTLS(mIn);
-  event GenuineAuthIntentTLS(idA);
-  event AuthenticatedViaTLS(idA).
+(* ---- Client: verifies CertificateVerify_s, signs CertificateVerify_c ---- *)
+let client(mlskC: mldsask, trskC: tradsk, mlpkS: mldsapk, trpkS: tradpk) =
+  let certS = cert(mlpkS, trpkS) in
+  let certC = cert(mldsaPk(mlskC), tradPk(trskC)) in
+  new rc: bitstring;
+  out(net, rc);
+  in(net, (rs: bitstring, sigS: bitstring));
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let okS = compositeVerify(mlpkS, trpkS, contentS, ctx, sigS) in
+  event PeerAcceptsTLS(contentS);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let sigC = compositeSign(mlskC, trskC, contentC, ctx) in
+  event SignedTLS(contentC);
+  out(net, sigC).
 
-(* ---- Honest-but-separate Context B ----
-   VULNERABLE: no Prefix-guard (draft-ietf-lamps-pq-composite-sigs-19
-   SS9.4 mitigation NOT applied). Accepts any (x, sig) pair the network
-   hands it and checks only bare Trad.Verify -- exactly the "other
-   verifier that accepts a single ECDSA signature" of README Gap 1,
-   under the key-reuse precondition of SIGS SS9.3 (same tradPKA trusted
-   here as in Context A -- enforced structurally by both processes
-   taking the SAME tradPKA parameter from the shared key generation
-   below). *)
-let contextB(tradPKA: tradpk) =
-  in(net, (x: bitstring, sig: bitstring));
-  let y = tradVerify(tradPKA, x, sig) in
-  event ContextBAccepts(x, sig);
-  event AuthenticatedViaContextB(idA).
+(* ---- Context B, BARE (diagram.md §6a): a separate verifier trusting the
+   same traditional key alone. Accepts whatever (m, sigma_T) the network
+   hands it if Trad.Verify succeeds. *)
+let contextB(trpk: tradpk, id: bitstring) =
+  in(net, (m: bitstring, s: bitstring));
+  let y = tradVerify(trpk, m, s) in
+  event ContextBAccepts(m, s);
+  event AuthenticatedViaContextB(id).
 
 process
-  new mldsaSKA: mldsask;
-  new tradSKA: tradsk;
-  let mldsaPKA = mldsaPk(mldsaSKA) in
-  let tradPKA  = tradPk(tradSKA) in
-  out(net, mldsaPKA);
-  out(net, tradPKA);
-  ( !tlsServer(mldsaSKA, tradSKA)
-  | !tlsPeer(mldsaPKA, tradPKA)
-  | !contextB(tradPKA) )
+  new mlskS: mldsask; new trskS: tradsk;
+  new mlskC: mldsask; new trskC: tradsk;
+  out(net, (mldsaPk(mlskS), tradPk(trskS), mldsaPk(mlskC), tradPk(trskC)));
+  ( !server(mlskS, trskS, mldsaPk(mlskC), tradPk(trskC))
+  | !client(mlskC, trskC, mldsaPk(mlskS), tradPk(trskS))
+  | !contextB(tradPk(trskS), idS)
+  | !contextB(tradPk(trskC), idC) )

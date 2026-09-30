@@ -127,10 +127,14 @@ libssl directly instead.
     SHA-256("COMPOSITE-TLS-CTX" || client_random || server_random)[0..16)).
   - `ssl/build.info`: compiles `../composite/composite_demo.c` into libssl
     (`openssl-3.0.13/composite` is a symlink to `openssl-poc/composite`).
-- **Build**: `./Configure --prefix=$PWD/_install enable-shared
-  -I<oqs-install>/include -DCOMPOSITE_TLS_LIBRARY
-  -L<oqs-install>/lib -Wl,--no-as-needed -loqs -lpthread -Wl,--as-needed`,
-  then `make -j$(nproc)` (exact options: `openssl-3.0.13/configdata.pm`).
+- **Build** (automated in `run_all.sh`):
+  `CFLAGS="-I<oqs-install>/include -DCOMPOSITE_TLS_LIBRARY"
+  LDFLAGS="-L<oqs-install>/lib -Wl,--no-as-needed -loqs -lpthread -Wl,--as-needed"
+  LDLIBS="-L<oqs-install>/lib -loqs" ./Configure --prefix=$PWD/_install shared`,
+  then `make -j$(nproc)`. `LDLIBS` is required: liboqs is a static
+  library, so `-loqs` must also follow `libssl.a` on the test programs'
+  link lines. Note that OpenSSL's `make clean` deletes every symlink in the
+  tree, including `composite`; recreate it before building.
 - **Keys**: the X.509 certificate (`openssl-poc/certs/composite-server.crt`)
   carries only the ECDSA-P256 public key; the ML-DSA-65 key pair is a
   sidecar (`openssl-poc/certs/composite-keydir/`, via

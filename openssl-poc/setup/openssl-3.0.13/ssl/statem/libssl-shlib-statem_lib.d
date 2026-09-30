@@ -33,4 +33,4 @@ ssl/statem/libssl-shlib-statem_lib.o: ssl/statem/statem_lib.c \
  include/internal/dane.h include/internal/refcount.h \
  include/openssl/trace.h include/internal/tsan_assist.h \
  include/internal/bio.h include/internal/ktls.h ssl/statem/statem_local.h \
- include/internal/cryptlib.h ../../composite/composite_tls.h
+ include/internal/cryptlib.h ssl/statem/../../composite/composite_tls.h

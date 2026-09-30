@@ -1,0 +1,34 @@
+== TLS signer keys (composite: ML-DSA-65 + ECDSA P-256) and Context B keys ==
+keygen OK: ECDSA P-256 + ML-DSA-65 (pk=1952B sk=4032B) written to /tmp/tmp.Og1guGalyu/tls
+keygen OK: ECDSA P-256 + ML-DSA-65 (pk=1952B sk=4032B) written to /tmp/tmp.Og1guGalyu/ctxb
+TLS ECDSA pk:       a8210371ee9d25ea
+Context B ECDSA pk: 11e4462d10f57398 (used only in the 'separate' rows)
+
+== TLS material (signed with the TLS key) ==
+sign_tls (empty) OK: |M_tls|=130 |ctx|=0 |M'|=130 |mldsaSig|=3309 |tradSig|=69
+sign_tls (session) OK: |M_tls|=130 |ctx|=16 |M'|=146 |mldsaSig|=3309 |tradSig|=71
+verify_tls: mldsaVerify=OK tradVerify=OK => composite AND-mode: ACCEPT
+verify_tls: mldsaVerify=OK tradVerify=OK => composite AND-mode: ACCEPT
+
+== Genuine Context B messages (non-vacuity) ==
+key       | bare <- ctx="" (vuln)        | prefix_guard <- ctx="" (S2)  | ctx_aware <- session (S1)    | bare <- session (S1, bare)   | genuine signer accepted by bare/prefix/ctx_aware
+  [shared] cells:
+    context_b[bare]: ACCEPT (tradVerify succeeded)
+    context_b[prefix_guard]: input starts with composite Prefix (SS9.4 guard)
+    context_b[ctx_aware]: ctx value mismatch
+    context_b[bare]: ACCEPT (tradVerify succeeded)
+  [shared] non-vacuity:
+    context_b[bare]: ACCEPT (tradVerify succeeded)
+    context_b[prefix_guard]: ACCEPT (tradVerify succeeded)
+    context_b[ctx_aware]: ACCEPT (tradVerify succeeded)
+shared    | accept                       | reject                       | reject                       | accept                       | accept/accept/accept
+  [separate] cells:
+    context_b[bare]: REJECT (tradVerify failed)
+    context_b[prefix_guard]: input starts with composite Prefix (SS9.4 guard)
+    context_b[ctx_aware]: ctx value mismatch
+    context_b[bare]: REJECT (tradVerify failed)
+  [separate] non-vacuity:
+    context_b[bare]: ACCEPT (tradVerify succeeded)
+    context_b[prefix_guard]: ACCEPT (tradVerify succeeded)
+    context_b[ctx_aware]: ACCEPT (tradVerify succeeded)
+separate  | reject                       | reject                       | reject                       | reject                       | accept/accept/accept

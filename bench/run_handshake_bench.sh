@@ -8,6 +8,10 @@ source "$(dirname -- "$0")/../openssl-poc/tls_runner/env.sh"
 build_runner
 
 N="${N:-500}"
+DEFAULT_CERT="$SERVER_CERT"
+DEFAULT_KEY="$SERVER_KEY"
+DEFAULT_MLDSA_SK="$COMPOSITE_MLDSA_SK"
+DEFAULT_MLDSA_PK="$COMPOSITE_MLDSA_PK"
 OUT="${OUT:-$ROOT/bench/results/handshake_bench_v2_n$N.csv}"
 PORT="${PORT:-19444}"
 mkdir -p "$(dirname -- "$OUT")"
@@ -21,6 +25,20 @@ for variant in ${VARIANTS:-vulnerable fixed_prefix fixed_ctx}; do
     else
         export COMPOSITE_TLS_CTX_MODE=empty
     fi
+    # fixed_keysep (S3, revisions3.md): the VULNERABLE TLS configuration
+    # (ctx="") with the dedicated TLS-only key from
+    # certs/make_keysep_tls_key.sh; S3 adds no per-handshake operation.
+    if [[ "$variant" == fixed_keysep ]]; then
+        SERVER_CERT="$CERT_DIR/keysep-server.crt"
+        SERVER_KEY="$CERT_DIR/keysep-server.key"
+        export COMPOSITE_MLDSA_SK="$CERT_DIR/keysep-keydir/mldsa_sk.bin"
+        export COMPOSITE_MLDSA_PK="$CERT_DIR/keysep-keydir/mldsa_pk.bin"
+    else
+        SERVER_CERT="$DEFAULT_CERT"
+        SERVER_KEY="$DEFAULT_KEY"
+        export COMPOSITE_MLDSA_SK="$DEFAULT_MLDSA_SK"
+        export COMPOSITE_MLDSA_PK="$DEFAULT_MLDSA_PK"
+    fi
     PORT=$((PORT + 1))
     start_server "$PORT" "$N"
     for trial in $(seq 1 "$N"); do
@@ -30,4 +48,4 @@ for variant in ${VARIANTS:-vulnerable fixed_prefix fixed_ctx}; do
     done
     wait "$SERVER_PID"
 done
-echo "Wrote $OUT ($((N * 3)) rows)"
+echo "Wrote $OUT ($(($(wc -l <"$OUT") - 1)) rows)"

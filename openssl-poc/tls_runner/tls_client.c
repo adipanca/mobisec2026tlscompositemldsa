@@ -50,12 +50,18 @@ int main(int argc, char **argv) {
     struct sockaddr_in address = {0};
     int fd = -1;
     double latency;
+    struct timespec connect_start;
     int result = 1;
+    const char *sigalgs = "mldsa65_ecdsa_p256_sha512";
 
+    /* TLS_SIGALGS overrides the offered signature schemes, e.g.
+     * ecdsa_secp256r1_sha256 for the classical baseline. */
+    if (getenv("TLS_SIGALGS") != NULL && *getenv("TLS_SIGALGS") != '\0')
+        sigalgs = getenv("TLS_SIGALGS");
     ctx = SSL_CTX_new(TLS_client_method());
     if (ctx == NULL || !SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)
         || !SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION)
-        || !SSL_CTX_set1_sigalgs_list(ctx, "mldsa65_ecdsa_p256_sha512"))
+        || !SSL_CTX_set1_sigalgs_list(ctx, sigalgs))
         goto out;
     SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);
     if (ca == NULL || !SSL_CTX_load_verify_locations(ctx, ca, NULL))
@@ -66,8 +72,10 @@ int main(int argc, char **argv) {
         goto out;
     address.sin_family = AF_INET;
     address.sin_port = htons((uint16_t)port);
-    if (inet_pton(AF_INET, host, &address.sin_addr) != 1
-        || connect(fd, (struct sockaddr *)&address, sizeof(address)) != 0)
+    if (inet_pton(AF_INET, host, &address.sin_addr) != 1)
+        goto out;
+    clock_gettime(CLOCK_MONOTONIC, &connect_start);
+    if (connect(fd, (struct sockaddr *)&address, sizeof(address)) != 0)
         goto out;
 
     ssl = SSL_new(ctx);
@@ -80,7 +88,12 @@ int main(int argc, char **argv) {
         || !timing.saw_finished)
         goto out;
     latency = elapsed_ms(&timing.client_hello, &timing.finished);
-    printf("%.6f\n", latency);
+    /* TLS_CLIENT_TOTAL=1: also print connect() start -> Finished, which
+     * includes the TCP handshake (and any SYN retransmission). */
+    if (getenv("TLS_CLIENT_TOTAL") != NULL)
+        printf("%.6f,%.6f\n", latency, elapsed_ms(&connect_start, &timing.finished));
+    else
+        printf("%.6f\n", latency);
     result = 0;
 out:
     if (result != 0)

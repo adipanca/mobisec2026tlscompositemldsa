@@ -1,0 +1,9 @@
+metric,value,note
+ecdsa_p256_private_key_der_bytes,121,
+tls_certificate_der_bytes,293,
+mldsa65_sidecar_public_key_bytes,1952,unchanged by S3 (composite keys always need one)
+mldsa65_sidecar_secret_key_bytes,4032,unchanged by S3 (composite keys always need one)
+ecdsa_p256_keygen_cli_ms_median,3.652,n=50
+ecdsa_p256_keygen_cli_ms_p95,4.414,n=50
+cert_issuance_cli_ms_median,4.843,n=50
+cert_issuance_cli_ms_p95,5.838,n=50

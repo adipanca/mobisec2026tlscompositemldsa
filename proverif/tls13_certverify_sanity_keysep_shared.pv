@@ -1,0 +1,123 @@
+(* ============================================================
+   tls13_certverify_sanity_keysep_shared.pv -- S3 control (revisions3.md
+   Task B): TLS key = Context B key (key SHARING reintroduced).
+
+   Identical to tls13_certverify_fixed_keysep_bare.pv except for the key
+   relationship: here each Context B deployment trusts the SAME
+   traditional key its TLS party uses (K_B contains pk_T), i.e. the
+   misconfiguration S3 forbids. Expected (to be reproduced, not forced):
+   Q2/Q3 FALSE -- showing that it is the key separation, and nothing
+   else in the keysep models, that closes the gap.
+
+   Structure shared by the whole S3 family (the only differences between
+   the four files are ctxFor, the Context B flavor, and which key each
+   Context B deployment trusts):
+   - TLS server/client: exactly as tls13_certverify_vuln.pv (mutual TLS,
+     composite CertificateVerify, sigma = compose(sigma_ML, sigma_T)).
+   - Two Context B deployments (one per TLS side, as in vuln.pv), each with
+     a GENUINE Context B signer (revisions3.md Task B rule 1): it signs a
+     fresh message meant for Context B and emits the "intended" events, so
+     ContextBAccepts stays reachable; the extra query below checks that
+     (it must be FALSE = reachable).
+   - Q3 events carry the accepted message: with a genuine signer an
+     id-only Q3 would be satisfied by ANY genuine intent for that id.
+   - Attacker: Tier-0 Dolev-Yao, no key compromise -- same network, same
+     public outputs as vuln.pv plus the Context B public keys and the
+     genuine Context B signatures.
+
+   Run with:
+     proverif -lib proverif/lib_composite proverif/tls13_certverify_sanity_keysep_shared.pv
+   ============================================================ *)
+
+free net: channel.
+free idBS: bitstring.   (* Context B deployment for the server-side key *)
+free idBC: bitstring.   (* Context B deployment for the client-side key *)
+
+free emptyCtx: bitstring.
+letfun ctxFor(rc: bitstring, rs: bitstring) = emptyCtx.
+
+(* ---- Events (same names as vuln.pv; Q3 events also carry the message) ---- *)
+event SignedTLS(bitstring).
+event PeerAcceptsTLS(bitstring).
+event ContextBAccepts(bitstring, bitstring).
+event IntendedForContextB(bitstring, bitstring).
+event AuthenticatedViaContextB(bitstring, bitstring).
+event IntendedAuthContextB(bitstring, bitstring).
+
+(* Q1: composite AND-mode authentication at the genuine TLS peer. *)
+query c: bitstring; event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)).
+
+(* Q2: cross-context non-separability. *)
+query m: bitstring, s: bitstring;
+  event(ContextBAccepts(m, s)) ==> event(IntendedForContextB(m, s)).
+
+(* Q3: impersonation at the second verifier, per accepted message. *)
+query id: bitstring, m: bitstring;
+  event(AuthenticatedViaContextB(id, m)) ==> event(IntendedAuthContextB(id, m)).
+
+(* Non-vacuity (rule 1): must be FALSE, i.e. Context B does accept. *)
+query m: bitstring, s: bitstring; event(ContextBAccepts(m, s)).
+
+let server(mlskS: mldsask, trskS: tradsk, mlpkC: mldsapk, trpkC: tradpk) =
+  let certS = cert(mldsaPk(mlskS), tradPk(trskS)) in
+  let certC = cert(mlpkC, trpkC) in
+  in(net, rc: bitstring);
+  new rs: bitstring;
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let sigS = compositeSign(mlskS, trskS, contentS, ctx) in
+  event SignedTLS(contentS);
+  out(net, (rs, sigS));
+  in(net, sigC: bitstring);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let okC = compositeVerify(mlpkC, trpkC, contentC, ctx, sigC) in
+  event PeerAcceptsTLS(contentC).
+
+let client(mlskC: mldsask, trskC: tradsk, mlpkS: mldsapk, trpkS: tradpk) =
+  let certS = cert(mlpkS, trpkS) in
+  let certC = cert(mldsaPk(mlskC), tradPk(trskC)) in
+  new rc: bitstring;
+  out(net, rc);
+  in(net, (rs: bitstring, sigS: bitstring));
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let okS = compositeVerify(mlpkS, trpkS, contentS, ctx, sigS) in
+  event PeerAcceptsTLS(contentS);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let sigC = compositeSign(mlskC, trskC, contentC, ctx) in
+  event SignedTLS(contentC);
+  out(net, sigC).
+
+(* ---- Genuine Context B signer: a message legitimately meant for
+   Context B, in the shape this Context B flavor accepts (bare: any
+   message). *)
+let contextBSigner(skB: tradsk, id: bitstring) =
+  new payload: bitstring;
+  let mB = payload in
+  let sB = tradSign(skB, mB) in
+  event IntendedForContextB(mB, sB);
+  event IntendedAuthContextB(id, mB);
+  out(net, (mB, sB)).
+
+(* ---- Context B, BARE (diagram.md §6a). ---- *)
+let contextB(pkB: tradpk, id: bitstring) =
+  in(net, (m: bitstring, s: bitstring));
+  let y = tradVerify(pkB, m, s) in
+  event ContextBAccepts(m, s);
+  event AuthenticatedViaContextB(id, m).
+
+process
+  new mlskS: mldsask; new trskS: tradsk;
+  new mlskC: mldsask; new trskC: tradsk;
+  (* KEY SHARING: each Context B deployment uses its TLS party's
+     traditional key (pk_T in K_B). *)
+  let skBS = trskS in
+  let skBC = trskC in
+  out(net, (mldsaPk(mlskS), tradPk(trskS), mldsaPk(mlskC), tradPk(trskC)));
+  out(net, (tradPk(skBS), tradPk(skBC)));
+  ( !server(mlskS, trskS, mldsaPk(mlskC), tradPk(trskC))
+  | !client(mlskC, trskC, mldsaPk(mlskS), tradPk(trskS))
+  | !contextBSigner(skBS, idBS)
+  | !contextBSigner(skBC, idBC)
+  | !contextB(tradPk(skBS), idBS)
+  | !contextB(tradPk(skBC), idBC) )

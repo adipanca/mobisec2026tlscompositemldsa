@@ -1,87 +1,99 @@
 (* ============================================================
-   tls13_certverify_fixed_ctx_bare.pv -- EXTRA variant, not in README SS4's
-   original file list, added to empirically back up the caveat stated in
-   tls13_certverify_fixed_ctx.pv's header rather than leaving it as an
-   unverified claim in a comment.
+   tls13_certverify_fixed_ctx_bare.pv -- FIXED-ctx vs a BARE Context B (diagram.md §7, row 4).
 
-   Same TLS-side fix as tls13_certverify_fixed_ctx.pv (session-bound ctx
-   instead of ""), but Context B is the BARE, format-oblivious verifier
-   from tls13_certverify_vuln.pv / tls13_certverify_fixed_prefix.pv
-   (plain Trad.Verify(pk, X, sig) on whatever bytes it's handed -- no
-   Prefix/Label/ctx parsing at all).
+   TLS side: identical to tls13_certverify_fixed_ctx.pv (S1, ctx =
+   h(r_c, r_s)). Context B: identical to tls13_certverify_vuln.pv (BARE,
+   diagram.md §6a). This row carries the headline asymmetry: S1 on the
+   TLS side alone does not protect a verifier that never looks at ctx, so
+   S1 and S2 are NOT interchangeable.
+   Expected: Q1 true, Q2 FALSE (trace), Q3 FALSE (trace).
 
-   Expected result: Q2/Q3 FALSE (attack trace) -- IDENTICAL to the fully
-   vulnerable variant. This is the intended finding: ctx-binding on the
-   TLS side, with no corresponding change at Context B, provides ZERO
-   protection against a bare legacy Trad-verifier, because such a
-   verifier never looks at ctx (or anything else inside M') in the first
-   place. Only Prefix-guard (tls13_certverify_fixed_prefix.pv) defends
-   against THIS adversary class; ctx-binding
-   (tls13_certverify_fixed_ctx.pv) defends only against a ctx-aware
-   Context B. See RESULTS.md for the full discussion; this asymmetry is
-   the paper's secondary (but non-obvious) finding alongside the
-   headline Q2 result.
+   Protocol, events, queries, server/client processes and attacker are
+   identical to tls13_certverify_vuln.pv (see its header for the message
+   flow); only the parts named above differ.
+
+   Attacker: Tier-0 -- Dolev-Yao network attacker, NO key compromise.
 
    Run with:
-     proverif proverif/lib_composite.pvl proverif/tls13_certverify_fixed_ctx_bare.pv
+     proverif -lib proverif/lib_composite proverif/tls13_certverify_fixed_ctx_bare.pv
    ============================================================ *)
 
 free net: channel.
-free idA: bitstring.
+free idS: bitstring.   (* server identity (owner of pk_s,T) *)
+free idC: bitstring.   (* client identity (owner of pk_c,T) *)
 
-event SignedTLS(bitstring).
-event PeerAcceptsTLS(bitstring).
-event GenuineAuthIntentTLS(bitstring).
-event AuthenticatedViaTLS(bitstring).
+(* S1 ctx-binding (diagram.md §5): ctx = h(r_c, r_s), i.e.
+   trunc16(SHA-256("COMPOSITE-TLS-CTX" || r_c || r_s)), computed BEFORE
+   M' is built so that M' is built over the S1 ctx (diagram.md §8.1-8.2). *)
+letfun ctxFor(rc: bitstring, rs: bitstring) = ctxHash(rc, rs).
 
-event ContextBAccepts(bitstring, bitstring).
-event IntendedForContextB(bitstring, bitstring).
-event AuthenticatedViaContextB(bitstring).
-event IntendedAuthContextB(bitstring).
+(* ---- Events ---- *)
+event SignedTLS(bitstring).                       (* honest party composite-signed this content *)
+event PeerAcceptsTLS(bitstring).                  (* TLS peer accepted a composite sig over this content *)
+event ContextBAccepts(bitstring, bitstring).      (* Context B accepted (m, sigma_T) *)
+event IntendedForContextB(bitstring, bitstring).  (* NEVER emitted: no honest party signs for Context B *)
+event AuthenticatedViaContextB(bitstring).        (* Context B now treats id as authenticated *)
+event IntendedAuthContextB(bitstring).            (* NEVER emitted: no honest party authenticates to Context B *)
 
-query m: bitstring; event(PeerAcceptsTLS(m)) ==> event(SignedTLS(m)).
+(* ---- Q1: composite AND-mode authentication at the genuine TLS peer
+   (both directions: content carries the role). Expected TRUE. *)
+query c: bitstring; event(PeerAcceptsTLS(c)) ==> event(SignedTLS(c)).
 
-query x: bitstring, s: bitstring;
-  event(ContextBAccepts(x, s)) ==> event(IntendedForContextB(x, s)).
+(* ---- Q2: cross-context non-separability. See the expected verdict in the header. *)
+query m: bitstring, s: bitstring;
+  event(ContextBAccepts(m, s)) ==> event(IntendedForContextB(m, s)).
 
+(* ---- Q3: impersonation reachability at the second verifier.
+   See the expected verdict in the header. *)
 query id: bitstring;
   event(AuthenticatedViaContextB(id)) ==> event(IntendedAuthContextB(id)).
 
-(* ---- TLS side: identical to tls13_certverify_fixed_ctx.pv ---- *)
-let tlsServer(mldsaSKA: mldsask, tradSKA: tradsk) =
-  new sessionNonce: bitstring;
-  new ctxSession: bitstring;
-  let mTls = sessionNonce in
-  let mprime = buildMprime(prefixConst, labelConst, ctxSession, PH(mTls)) in
-  let mldsaSig = mldsaSign(mldsaSKA, mprime, labelConst) in
-  let tradSig  = tradSign(tradSKA, mprime) in
-  event SignedTLS(mTls);
-  out(net, (mTls, mldsaSig, tradSig, ctxSession)).
+(* ---- Server: signs CertificateVerify_s, verifies CertificateVerify_c ---- *)
+let server(mlskS: mldsask, trskS: tradsk, mlpkC: mldsapk, trpkC: tradpk) =
+  let certS = cert(mldsaPk(mlskS), tradPk(trskS)) in
+  let certC = cert(mlpkC, trpkC) in
+  in(net, rc: bitstring);
+  new rs: bitstring;
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let sigS = compositeSign(mlskS, trskS, contentS, ctx) in
+  event SignedTLS(contentS);
+  out(net, (rs, sigS));
+  in(net, sigC: bitstring);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let okC = compositeVerify(mlpkC, trpkC, contentC, ctx, sigC) in
+  event PeerAcceptsTLS(contentC).
 
-let tlsPeer(mldsaPKA: mldsapk, tradPKA: tradpk) =
-  in(net, (mIn: bitstring, mldsaSigIn: bitstring, tradSigIn: bitstring, ctxIn: bitstring));
-  let mprime = buildMprime(prefixConst, labelConst, ctxIn, PH(mIn)) in
-  let mA = mldsaVerify(mldsaPKA, mprime, labelConst, mldsaSigIn) in
-  let mB = tradVerify(tradPKA, mprime, tradSigIn) in
-  event PeerAcceptsTLS(mIn);
-  event GenuineAuthIntentTLS(idA);
-  event AuthenticatedViaTLS(idA).
+(* ---- Client: verifies CertificateVerify_s, signs CertificateVerify_c ---- *)
+let client(mlskC: mldsask, trskC: tradsk, mlpkS: mldsapk, trpkS: tradpk) =
+  let certS = cert(mlpkS, trpkS) in
+  let certC = cert(mldsaPk(mlskC), tradPk(trskC)) in
+  new rc: bitstring;
+  out(net, rc);
+  in(net, (rs: bitstring, sigS: bitstring));
+  let ctx = ctxFor(rc, rs) in
+  let contentS = cvContent(serverRole, H((rc, rs, certS))) in
+  let okS = compositeVerify(mlpkS, trpkS, contentS, ctx, sigS) in
+  event PeerAcceptsTLS(contentS);
+  let contentC = cvContent(clientRole, H((rc, rs, certS, sigS, certC))) in
+  let sigC = compositeSign(mlskC, trskC, contentC, ctx) in
+  event SignedTLS(contentC);
+  out(net, sigC).
 
-(* ---- Context B side: identical to tls13_certverify_vuln.pv (bare,
-   no Prefix-guard, no ctx-awareness). ---- *)
-let contextB(tradPKA: tradpk) =
-  in(net, (x: bitstring, sig: bitstring));
-  let y = tradVerify(tradPKA, x, sig) in
-  event ContextBAccepts(x, sig);
-  event AuthenticatedViaContextB(idA).
+(* ---- Context B, BARE (diagram.md §6a): a separate verifier trusting the
+   same traditional key alone. Accepts whatever (m, sigma_T) the network
+   hands it if Trad.Verify succeeds. *)
+let contextB(trpk: tradpk, id: bitstring) =
+  in(net, (m: bitstring, s: bitstring));
+  let y = tradVerify(trpk, m, s) in
+  event ContextBAccepts(m, s);
+  event AuthenticatedViaContextB(id).
 
 process
-  new mldsaSKA: mldsask;
-  new tradSKA: tradsk;
-  let mldsaPKA = mldsaPk(mldsaSKA) in
-  let tradPKA  = tradPk(tradSKA) in
-  out(net, mldsaPKA);
-  out(net, tradPKA);
-  ( !tlsServer(mldsaSKA, tradSKA)
-  | !tlsPeer(mldsaPKA, tradPKA)
-  | !contextB(tradPKA) )
+  new mlskS: mldsask; new trskS: tradsk;
+  new mlskC: mldsask; new trskC: tradsk;
+  out(net, (mldsaPk(mlskS), tradPk(trskS), mldsaPk(mlskC), tradPk(trskC)));
+  ( !server(mlskS, trskS, mldsaPk(mlskC), tradPk(trskC))
+  | !client(mlskC, trskC, mldsaPk(mlskS), tradPk(trskS))
+  | !contextB(tradPk(trskS), idS)
+  | !contextB(tradPk(trskC), idC) )

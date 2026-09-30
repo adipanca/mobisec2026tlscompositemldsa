@@ -1,0 +1,25 @@
+# run_tls_handshake.sh -- 2026-09-30T07:33:51Z
+# OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024) + openssl-poc/setup/openssl-3.0.13-composite.patch
+# server cert: openssl-poc/certs/keysep-server.crt, ECDSA pubkey sha256/16: 7371a546bfd0097f
+# ML-DSA sidecar: openssl-poc/certs/keysep-keydir
+
+## Negotiation trace (s_client -msg against tls_server, VULNERABLE ctx="")
+>>> TLS 1.3, Handshake [length 00c2], ClientHello
+<<< TLS 1.3, Handshake [length 007a], ServerHello
+<<< TLS 1.3, Handshake [length 0132], Certificate
+<<< TLS 1.3, Handshake [length 0d3c], CertificateVerify
+<<< TLS 1.3, Handshake [length 0034], Finished
+>>> TLS 1.3, Handshake [length 0034], Finished
+Server Temp Key: X25519, 253 bits
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+
+## Handshake checks (tls_server + tls_client; output = latency in ms on success)
+VULNERABLE: ctx="" both sides                        expect=ok     got=ok     PASS | 1.332451 
+FIXED-prefix: TLS path identical to VULNERABLE       expect=ok     got=ok     PASS | 1.468569 
+FIXED-ctx: session-bound ctx both sides              expect=ok     got=ok     PASS | 1.283387 
+NEG: random ML-DSA public key at client              expect=badsig got=badsig PASS | 808B1182B1760000:error:0A00007B:SSL routines:tls_process_cert_verify:bad signature:ssl/statem/statem_lib.c:518
+NEG: server session ctx, client ctx=""               expect=badsig got=badsig PASS | 803B2EAD94740000:error:0A00007B:SSL routines:tls_process_cert_verify:bad signature:ssl/statem/statem_lib.c:518
+NEG: server ctx="", client session ctx               expect=badsig got=badsig PASS | 805BAB3979790000:error:0A00007B:SSL routines:tls_process_cert_verify:bad signature:ssl/statem/statem_lib.c:518
+
+RESULT: 6 passed, 0 failed

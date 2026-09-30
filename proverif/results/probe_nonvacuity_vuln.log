@@ -1,0 +1,218 @@
+Process 0 (that is, the initial process):
+{1}new mlskS: mldsask;
+{2}new trskS: tradsk;
+{3}new mlskC: mldsask;
+{4}new trskC: tradsk;
+{5}out(net, (mldsaPk(mlskS),tradPk(trskS),mldsaPk(mlskC),tradPk(trskC)));
+(
+    {6}!
+    {7}let mlskS_1: mldsask = mlskS in
+    {8}let trskS_1: tradsk = trskS in
+    {9}let mlpkC: mldsapk = mldsaPk(mlskC) in
+    {10}let trpkC: tradpk = tradPk(trskC) in
+    {11}let certS: bitstring = cert(mldsaPk(mlskS_1),tradPk(trskS_1)) in
+    {12}let certC: bitstring = cert(mlpkC,trpkC) in
+    {13}in(net, rc: bitstring);
+    {14}new rs: bitstring;
+    {15}let rs_1: bitstring = rs in
+    {16}let ctx: bitstring = emptyCtx in
+    {17}let contentS: bitstring = cvContent(serverRole,H((rc,rs,certS))) in
+    {18}let mp: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentS)) in
+    {19}let sigS: bitstring = compose(mldsaSign(mlskS_1,mp,labelConst),tradSign(trskS_1,mp)) in
+    {20}event SignedTLS(contentS);
+    {21}out(net, (rs,sigS));
+    {22}in(net, sigC: bitstring);
+    {23}let contentC: bitstring = cvContent(clientRole,H((rc,rs,certS,sigS,certC))) in
+    {24}let mp_1: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentC)) in
+    {25}let okML: bitstring = catch-fail(mldsaVerify(mlpkC,mp_1,labelConst,projML(sigC))) in
+    {26}let v: bool = not-caught-fail(okML) in
+    {27}let okT: bitstring = (if v then catch-fail(tradVerify(trpkC,mp_1,projT(sigC))) else caught-fail) in
+    {28}let v_1: bool = not-caught-fail(okT) in
+    {29}let okC: bool = (if v then (if v_1 then true else fail-any_type) else fail-any_type) in
+    {30}event PeerAcceptsTLS(contentC)
+) | (
+    {31}!
+    {32}let mlskC_1: mldsask = mlskC in
+    {33}let trskC_1: tradsk = trskC in
+    {34}let mlpkS: mldsapk = mldsaPk(mlskS) in
+    {35}let trpkS: tradpk = tradPk(trskS) in
+    {36}let certS_1: bitstring = cert(mlpkS,trpkS) in
+    {37}let certC_1: bitstring = cert(mldsaPk(mlskC_1),tradPk(trskC_1)) in
+    {38}new rc_1: bitstring;
+    {39}out(net, rc_1);
+    {40}in(net, (rs_2: bitstring,sigS_1: bitstring));
+    {41}let rc_2: bitstring = rc_1 in
+    {42}let ctx_1: bitstring = emptyCtx in
+    {43}let contentS_1: bitstring = cvContent(serverRole,H((rc_1,rs_2,certS_1))) in
+    {44}let mp_2: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentS_1)) in
+    {45}let okML_1: bitstring = catch-fail(mldsaVerify(mlpkS,mp_2,labelConst,projML(sigS_1))) in
+    {46}let v_2: bool = not-caught-fail(okML_1) in
+    {47}let okT_1: bitstring = (if v_2 then catch-fail(tradVerify(trpkS,mp_2,projT(sigS_1))) else caught-fail) in
+    {48}let v_3: bool = not-caught-fail(okT_1) in
+    {49}let okS: bool = (if v_2 then (if v_3 then true else fail-any_type) else fail-any_type) in
+    {50}event PeerAcceptsTLS(contentS_1);
+    {51}let contentC_1: bitstring = cvContent(clientRole,H((rc_1,rs_2,certS_1,sigS_1,certC_1))) in
+    {52}let mp_3: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentC_1)) in
+    {53}let sigC_1: bitstring = compose(mldsaSign(mlskC_1,mp_3,labelConst),tradSign(trskC_1,mp_3)) in
+    {54}event SignedTLS(contentC_1);
+    {55}out(net, sigC_1)
+) | (
+    {56}let trsk: tradsk = trskS in
+    {57}out(net, (legacyMsg,tradSign(trsk,legacyMsg)))
+) | (
+    {58}!
+    {59}let trpk: tradpk = tradPk(trskS) in
+    {60}let id: bitstring = idS in
+    {61}in(net, (m: bitstring,s: bitstring));
+    {62}let y: bitstring = tradVerify(trpk,m,s) in
+    {63}event ContextBAccepts(m,s);
+    {64}event AuthenticatedViaContextB(id)
+) | (
+    {65}!
+    {66}let trpk_1: tradpk = tradPk(trskC) in
+    {67}let id_1: bitstring = idC in
+    {68}in(net, (m_1: bitstring,s_1: bitstring));
+    {69}let y_1: bitstring = tradVerify(trpk_1,m_1,s_1) in
+    {70}event ContextBAccepts(m_1,s_1);
+    {71}event AuthenticatedViaContextB(id_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new mlskS: mldsask;
+{2}new trskS: tradsk;
+{3}new mlskC: mldsask;
+{4}new trskC: tradsk;
+{5}out(net, (mldsaPk(mlskS),tradPk(trskS),mldsaPk(mlskC),tradPk(trskC)));
+(
+    {6}!
+    {13}in(net, rc: bitstring);
+    {14}new rs: bitstring;
+    {8}let trskS_1: tradsk = trskS in
+    {7}let mlskS_1: mldsask = mlskS in
+    {11}let certS: bitstring = cert(mldsaPk(mlskS_1),tradPk(trskS_1)) in
+    {17}let contentS: bitstring = cvContent(serverRole,H((rc,rs,certS))) in
+    {20}event SignedTLS(contentS);
+    {16}let ctx: bitstring = emptyCtx in
+    {18}let mp: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentS)) in
+    {19}let sigS: bitstring = compose(mldsaSign(mlskS_1,mp,labelConst),tradSign(trskS_1,mp)) in
+    {21}out(net, (rs,sigS));
+    {22}in(net, sigC: bitstring);
+    {10}let trpkC: tradpk = tradPk(trskC) in
+    {9}let mlpkC: mldsapk = mldsaPk(mlskC) in
+    {12}let certC: bitstring = cert(mlpkC,trpkC) in
+    {23}let contentC: bitstring = cvContent(clientRole,H((rc,rs,certS,sigS,certC))) in
+    {24}let mp_1: bitstring = buildMprime(prefixConst,labelConst,ctx,PH(contentC)) in
+    {25}let okML: bitstring = catch-fail(mldsaVerify(mlpkC,mp_1,labelConst,projML(sigC))) in
+    {26}let v: bool = not-caught-fail(okML) in
+    {27}let okT: bitstring = (if v then catch-fail(tradVerify(trpkC,mp_1,projT(sigC))) else caught-fail) in
+    {28}let v_1: bool = not-caught-fail(okT) in
+    {29}let okC: bool = (if v then (if v_1 then true else fail-any_type) else fail-any_type) in
+    {30}event PeerAcceptsTLS(contentC)
+) | (
+    {31}!
+    {38}new rc_1: bitstring;
+    {39}out(net, rc_1);
+    {40}in(net, (rs_2: bitstring,sigS_1: bitstring));
+    {35}let trpkS: tradpk = tradPk(trskS) in
+    {34}let mlpkS: mldsapk = mldsaPk(mlskS) in
+    {36}let certS_1: bitstring = cert(mlpkS,trpkS) in
+    {43}let contentS_1: bitstring = cvContent(serverRole,H((rc_1,rs_2,certS_1))) in
+    {42}let ctx_1: bitstring = emptyCtx in
+    {44}let mp_2: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentS_1)) in
+    {45}let okML_1: bitstring = catch-fail(mldsaVerify(mlpkS,mp_2,labelConst,projML(sigS_1))) in
+    {46}let v_2: bool = not-caught-fail(okML_1) in
+    {47}let okT_1: bitstring = (if v_2 then catch-fail(tradVerify(trpkS,mp_2,projT(sigS_1))) else caught-fail) in
+    {48}let v_3: bool = not-caught-fail(okT_1) in
+    {49}let okS: bool = (if v_2 then (if v_3 then true else fail-any_type) else fail-any_type) in
+    {50}event PeerAcceptsTLS(contentS_1);
+    {33}let trskC_1: tradsk = trskC in
+    {32}let mlskC_1: mldsask = mlskC in
+    {37}let certC_1: bitstring = cert(mldsaPk(mlskC_1),tradPk(trskC_1)) in
+    {51}let contentC_1: bitstring = cvContent(clientRole,H((rc_1,rs_2,certS_1,sigS_1,certC_1))) in
+    {54}event SignedTLS(contentC_1);
+    {52}let mp_3: bitstring = buildMprime(prefixConst,labelConst,ctx_1,PH(contentC_1)) in
+    {53}let sigC_1: bitstring = compose(mldsaSign(mlskC_1,mp_3,labelConst),tradSign(trskC_1,mp_3)) in
+    {55}out(net, sigC_1)
+) | (
+    {56}let trsk: tradsk = trskS in
+    {57}out(net, (legacyMsg,tradSign(trsk,legacyMsg)))
+) | (
+    {58}!
+    {61}in(net, (m: bitstring,s: bitstring));
+    {59}let trpk: tradpk = tradPk(trskS) in
+    {62}let y: bitstring = tradVerify(trpk,m,s) in
+    {63}event ContextBAccepts(m,s);
+    {60}let id: bitstring = idS in
+    {64}event AuthenticatedViaContextB(id)
+) | (
+    {65}!
+    {68}in(net, (m_1: bitstring,s_1: bitstring));
+    {66}let trpk_1: tradpk = tradPk(trskC) in
+    {69}let y_1: bitstring = tradVerify(trpk_1,m_1,s_1) in
+    {70}event ContextBAccepts(m_1,s_1);
+    {67}let id_1: bitstring = idC in
+    {71}event AuthenticatedViaContextB(id_1)
+)
+
+-- Query not event(ContextBAccepts(m_2,s_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(ContextBAccepts(m_2,s_2))
+goal reachable: event(ContextBAccepts(legacyMsg[],tradSign(trskS[],legacyMsg[])))
+
+Derivation:
+
+1. The message (legacyMsg[],tradSign(trskS[],legacyMsg[])) may be sent to the attacker at output {57}.
+attacker((legacyMsg[],tradSign(trskS[],legacyMsg[]))).
+
+2. By 1, the attacker may know (legacyMsg[],tradSign(trskS[],legacyMsg[])).
+Using the function 2-proj-2-tuple the attacker may obtain tradSign(trskS[],legacyMsg[]).
+attacker(tradSign(trskS[],legacyMsg[])).
+
+3. The attacker initially knows legacyMsg[].
+attacker(legacyMsg[]).
+
+4. By 3, the attacker may know legacyMsg[].
+By 2, the attacker may know tradSign(trskS[],legacyMsg[]).
+Using the function 2-tuple the attacker may obtain (legacyMsg[],tradSign(trskS[],legacyMsg[])).
+attacker((legacyMsg[],tradSign(trskS[],legacyMsg[]))).
+
+5. The message (legacyMsg[],tradSign(trskS[],legacyMsg[])) that the attacker may have by 4 may be received at input {61}.
+So event ContextBAccepts(legacyMsg[],tradSign(trskS[],legacyMsg[])) may be executed at {63}.
+event(ContextBAccepts(legacyMsg[],tradSign(trskS[],legacyMsg[]))).
+
+6. By 5, event(ContextBAccepts(legacyMsg[],tradSign(trskS[],legacyMsg[]))).
+The goal is reached, represented in the following fact:
+event(ContextBAccepts(legacyMsg[],tradSign(trskS[],legacyMsg[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new mlskS: mldsask creating mlskS_2 at {1}
+
+new trskS: tradsk creating trskS_2 at {2}
+
+new mlskC: mldsask creating mlskC_2 at {3}
+
+new trskC: tradsk creating trskC_2 at {4}
+
+out(net, (~M,~M_1,~M_2,~M_3)) with ~M = mldsaPk(mlskS_2), ~M_1 = tradPk(trskS_2), ~M_2 = mldsaPk(mlskC_2), ~M_3 = tradPk(trskC_2) at {5}
+
+out(net, (~M_4,~M_5)) with ~M_4 = legacyMsg, ~M_5 = tradSign(trskS_2,legacyMsg) at {57}
+
+in(net, (legacyMsg,~M_5)) with ~M_5 = tradSign(trskS_2,legacyMsg) at {61} in copy a
+
+event ContextBAccepts(legacyMsg,tradSign(trskS_2,legacyMsg)) at {63} in copy a (goal)
+
+The event ContextBAccepts(legacyMsg,tradSign(trskS_2,legacyMsg)) is executed at {63} in copy a.
+A trace has been found.
+RESULT not event(ContextBAccepts(m_2,s_2)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not event(ContextBAccepts(m_2,s_2)) is false.
+
+--------------------------------------------------------------
+

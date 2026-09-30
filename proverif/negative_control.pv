@@ -9,7 +9,7 @@
 
    Method: deliberately publish a value that would otherwise be a
    plausible "secret", then ask ProVerif whether the attacker can derive
-   it. It must answer YES (query true / secrecy violated) -- if this
+   it. It must answer YES (secrecy query false) -- if this
    file ever reports the value as NOT derivable, something in the
    ProVerif installation or invocation is broken, and every other
    result in this project must be treated as untrustworthy until fixed.
@@ -21,7 +21,8 @@
 free net: channel.
 free secretCanary: bitstring [private].
 
-(* Expected RESULT: "attacker(secretCanary) is true" -- i.e. NOT secret,
+(* Expected RESULT (diagram.md §7): "not attacker(secretCanary[]) is
+   false" -- the secrecy query fails, i.e. the value is NOT secret,
    because we hand it to the attacker unconditionally below. *)
 query attacker(secretCanary).
 

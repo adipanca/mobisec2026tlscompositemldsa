@@ -1,0 +1,6 @@
+shared: CertificateVerify message bytes {3387: 10, 3388: 14, 3389: 6} n=30
+shared: {'Server Temp Key: X25519, 253 bits': 30}
+shared: {'Verify return code: 0 (ok)': 30}
+dedicated: CertificateVerify message bytes {3387: 2, 3388: 21, 3389: 7} n=30
+dedicated: {'Server Temp Key: X25519, 253 bits': 30}
+dedicated: {'Verify return code: 0 (ok)': 30}

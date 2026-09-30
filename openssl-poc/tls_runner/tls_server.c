@@ -27,6 +27,7 @@ int main(int argc, char **argv) {
     struct sockaddr_in address = {0};
     int listen_fd = -1, one = 1, result = 1;
     long accept_count, failures = 0;
+    const char *sigalgs = "mldsa65_ecdsa_p256_sha512";
 
     if (argc < 4) {
         fprintf(stderr, "usage: %s <port> <cert.pem> <key.pem> [accept_count]\n",
@@ -34,11 +35,15 @@ int main(int argc, char **argv) {
         return 2;
     }
     accept_count = argc > 4 ? atol(argv[4]) : 1;
+    /* TLS_SIGALGS overrides the offered/accepted signature schemes, e.g.
+     * ecdsa_secp256r1_sha256 for the classical baseline. */
+    if (getenv("TLS_SIGALGS") != NULL && *getenv("TLS_SIGALGS") != '\0')
+        sigalgs = getenv("TLS_SIGALGS");
 
     ctx = SSL_CTX_new(TLS_server_method());
     if (ctx == NULL || !SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION)
         || !SSL_CTX_set_max_proto_version(ctx, TLS1_3_VERSION)
-        || !SSL_CTX_set1_sigalgs_list(ctx, "mldsa65_ecdsa_p256_sha512")
+        || !SSL_CTX_set1_sigalgs_list(ctx, sigalgs)
         || SSL_CTX_use_certificate_file(ctx, argv[2], SSL_FILETYPE_PEM) != 1
         || SSL_CTX_use_PrivateKey_file(ctx, argv[3], SSL_FILETYPE_PEM) != 1
         || SSL_CTX_check_private_key(ctx) != 1)

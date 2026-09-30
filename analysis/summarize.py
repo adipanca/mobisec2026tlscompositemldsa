@@ -75,11 +75,43 @@ def fmt(values):
     return f"{mean:.3f}", f"{median:.3f}", f"{p95:.3f}"
 
 
+def summarize_packetloss():
+    """Per (loss, scheme, variant): success rate, handshake/total latency,
+    and the share of handshakes hit by a retransmission (>= 200 ms, Linux's
+    minimum TCP RTO)."""
+    path = BENCH_RESULTS / "packetloss_bench.csv"
+    if not path.exists():
+        return
+    rows = read_csv_rows(path)
+    groups = {}
+    for r in rows:
+        key = (float(r["loss_pct"]), r["scheme"], r["variant"])
+        groups.setdefault(key, []).append(r)
+    print(f"## Packet loss ({path.name}, n={len(rows)})\n")
+    print("| Loss % | Scheme | Variant | n | Success | Handshake median / p95 (ms) "
+          "| Total median / p95 / mean (ms) | Total >= 200 ms |")
+    print("|---:|---|---|---:|---:|---|---|---:|")
+    for (loss, scheme, variant), rs in sorted(groups.items(),
+                                              key=lambda kv: (kv[0][0], kv[0][1] != "classical", kv[0][2])):
+        ok = [r for r in rs if r["status"] == "ok"]
+        hs = [float(r["handshake_ms"]) for r in ok]
+        tot = [float(r["total_ms"]) for r in ok]
+        _, hs_med, hs_p95 = fmt(hs)
+        tot_mean, tot_med, tot_p95 = fmt(tot)
+        slow = sum(1 for v in tot if v >= 200.0)
+        print(f"| {loss:g} | {scheme} | {variant} | {len(rs)} | "
+              f"{100.0 * len(ok) / len(rs):.1f}% | {hs_med} / {hs_p95} | "
+              f"{tot_med} / {tot_p95} / {tot_mean} | "
+              f"{100.0 * slow / max(1, len(tot)):.1f}% |")
+    print()
+
+
 def summarize_bench():
     if not BENCH_RESULTS.exists():
         print("_(no bench/results/*.csv found yet)_\n")
         return
-    csvs = sorted(BENCH_RESULTS.glob("*.csv"))
+    csvs = sorted(p for p in BENCH_RESULTS.glob("*.csv")
+                  if p.name != "packetloss_bench.csv")
     if not csvs:
         print("_(no bench/results/*.csv found yet)_\n")
         return
@@ -123,3 +155,4 @@ def _is_number(x):
 if __name__ == "__main__":
     summarize_proverif()
     summarize_bench()
+    summarize_packetloss()

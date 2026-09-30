@@ -160,19 +160,82 @@ patch (SIGS §9.4), which needs no coordination with the TLS side at all.
 ## 3. ProVerif results (Phases 2-4)
 
 Built ProVerif 2.05 from source (CLI only, `-nointeract`, no GTK
-dependency — see `openssl-poc/setup/README.md`). Full logs in
-`proverif/results/*.log`.
+dependency — see `openssl-poc/setup/README.md`). Run by
+`proverif/check_models.sh` (`proverif -lib proverif/lib_composite
+<model>.pv`); full logs in `proverif/results/*.log`.
 
-| Variant | Q1 (composite auth, sanity) | Q2 (cross-context non-separability) | Q3 (impersonation reachability) |
-|---|---|---|---|
-| `vuln` (VULNERABLE) | TRUE | **FALSE (trace)** | **FALSE (trace)** |
-| `fixed_prefix` | TRUE | TRUE | TRUE |
-| `fixed_ctx` (ctx-aware Context B) | TRUE | TRUE | TRUE |
-| `fixed_ctx_bare` (bare Context B, extra variant — §2 above) | TRUE | **FALSE (trace)** | **FALSE (trace)** |
+**Models aligned to `diagram.md` (2026-09-30).** The models now follow the
+protocol spec in `diagram.md` exactly; the earlier versions (commit
+`6e7c804`) gave the same verdicts. What the aligned models contain:
 
+- **Signed object (§2):** `content = cvContent(role, H(r_c, r_s,
+  Certificate…))`, the RFC 8446 §4.4.3 CertificateVerify input with the
+  role string, and `M' = buildMprime(Prefix, Label, ctx, PH(content))`,
+  signed as `σ = compose(ML-DSA.Sign(sk_ML, M', ctx=Label),
+  Trad.Sign(sk_T, M'))` and verified in AND-mode.
+- **V1 (§3):** `compose` with public destructors `projML`/`projT` — the
+  traditional component is extractable from σ with no secret.
+- **V2 (§4):** `ctx = ""` makes `M'` publicly reconstructible.
+- **S1 (§5):** `ctx = h(r_c, r_s)` (`ctxHash`, modeling
+  `trunc16(SHA-256("COMPOSITE-TLS-CTX" ‖ r_c ‖ r_s))`), computed *before*
+  `M'` is built, so `M'` is built over the S1 ctx (§8.2).
+- **S2 (§5):** Context B rejects any `m` beginning with `Prefix ‖ Label`
+  before `Trad.Verify`. SIGS §9.4's own guard checks `Prefix` alone; in
+  this single-algorithm model the two are equivalent, since every
+  composite `M'` carries the one Label.
+- **mTLS (§8.4):** both the server's and the client's CertificateVerify
+  are modeled, and a Context B runs for *each* side's traditional key.
+- **Scope (§1):** no KEM/ECDHE, key schedule, Finished or record layer —
+  they do not affect the non-separability result.
+
+| File | Context B | ctx | Q1 (composite auth) | Q2 (cross-context non-separability) | Q3 (impersonation at Context B) |
+|---|---|---|---|---|---|
+| `tls13_certverify_vuln.pv` | bare | `""` (V2) | TRUE | **FALSE (trace)** | **FALSE (trace)** |
+| `tls13_certverify_fixed_prefix.pv` | prefix-guard (S2) | `""` | TRUE | TRUE | TRUE |
+| `tls13_certverify_fixed_ctx.pv` | ctx-aware | `h(r_c, r_s)` (S1) | TRUE | TRUE | TRUE |
+| `tls13_certverify_fixed_ctx_bare.pv` | bare | `h(r_c, r_s)` (S1) | TRUE | **FALSE (trace)** | **FALSE (trace)** |
+| `tls13_certverify_fixed_keysep.pv` (S3) | ctx-aware, trusts only its own `pk_B` | `""` | TRUE | TRUE | TRUE |
+| `tls13_certverify_fixed_keysep_bare.pv` (S3) | bare, trusts only its own `pk_B` | `""` | TRUE | TRUE | TRUE |
+| `tls13_certverify_sanity_keysep_shared.pv` (S3 control) | bare, trusts the TLS key | `""` | TRUE | **FALSE (trace)** | **FALSE (trace)** |
+| `tls13_certverify_fixed_all.pv` (S1+S2+S3) | prefix-guard, trusts only its own `pk_B` | `h(r_c, r_s)` | TRUE | TRUE | TRUE |
+
+Every observed verdict equals the expected verdict in `diagram.md` §7.
+The four S3 rows (**key separation**, `revisions3.md`: the TLS composite
+key's classical component is fresh and TLS-only, never in the key set
+`K_B` a second verifier trusts) each contain a genuine Context B signer
+and an inline non-vacuity query, which is FALSE (reachable) in all four;
+their Q3 is stated per accepted message
+(`AuthenticatedViaContextB(id, m) ==> IntendedAuthContextB(id, m)`). S3
+closes the gap even for a bare, unmodifiable Context B
+(`fixed_keysep_bare`), which S1 cannot (`fixed_ctx_bare`); the control
+`sanity_keysep_shared`, which differs only in the key relationship,
+reproduces the attack. Full S3 results — models, PoC matrix, handshake
+and overhead numbers — are in `RESULTS3.md`.
 `negative_control.pv`: `not attacker(secretCanary)` is **FALSE** as
 required (we deliberately publish the value) — confirms the query engine
-in this project's models is discriminating, not vacuously true.
+is discriminating.
+
+**Attack traces (diagram.md §9).** For each FALSE query the attacker
+takes an honestly produced composite σ from the network, applies `projT`
+to obtain σ_T (V1), rebuilds the public `M'` from Prefix, Label, the
+public ctx (`""`, or `h(r_c, r_s)` from the observed nonces) and
+`PH(content)`, and presents `(M', σ_T)` to Context B. The secret keys
+appear only inside signatures produced by the honest parties;
+`check_models.sh` confirms no derivation gives the attacker a secret key.
+In both FALSE variants ProVerif's shortest attack uses the *client's*
+CertificateVerify, i.e. the gap is symmetric under mutual TLS.
+
+**Non-vacuity check.** In the fixed variants no honest party ever signs
+for Context B, so a TRUE Q2 could in principle come from an unreachable
+accept path rather than a blocked attack. `check_models.sh` therefore
+also runs a copy of each model with one honest legacy signer producing a
+message legitimately meant for Context B (a plain message; for the
+ctx-aware Context B, a composite-shaped message with its own ctx_B) and
+checks that `ContextBAccepts` is reachable: it is, in all four variants
+(`proverif/results/probe_nonvacuity_*.log`, which contain only that
+reachability query). The fixed variants' TRUE results therefore mean the
+splice is rejected, not that Context B is dead code. The S3 key-separation
+variants and their control are reported in `RESULTS3.md`.
 
 Q1 holding TRUE in every variant, including the two FALSE-with-trace
 ones, confirms the finding is precisely scoped: the composite AND-mode
@@ -253,20 +316,25 @@ Scope note on what the three handshake variants actually exercise:
 ## 5. Benchmarks (Phase 7)
 
 All numbers in §5 and §9 come from a clean rebuild and re-run of the
-whole pipeline on 2026-09-29 (`./run_all.sh`, log in `run_all.log`):
+whole pipeline on 2026-09-30, 07:31–07:43 UTC, after the revisions3.md
+(S3) changes (`./run_all.sh`, log in `run_all.log`):
 ProVerif 2.05, liboqs, patched OpenSSL 3.0.13, `composite_demo` and the
 TLS runner were rebuilt from the sources in this repository, then every
 model, PoC and benchmark was re-run. The ProVerif logs came out
 byte-identical to the originals; the splice/replay PoC again passed 5/5
-and the TLS Gate 2 checks 6/6. p95 is nearest-rank throughout; median is
-the standard two-middle average.
+and the TLS Gate 2 checks 6/6 with both the shared and the S3 dedicated
+key (negative controls now pass only on the
+composite `bad signature` rejection, not on any other error). p95 is
+nearest-rank throughout; median is the standard two-middle average. The
+previous full re-run (2026-09-29) is preserved in commit `6e7c804`; its
+numbers are quoted below where they matter for the noise discussion.
 
 ### 5.1 Signature/component size (`bench/results/sig_size_bench.csv`, n=200/variant)
 
 | Metric | VULNERABLE | FIXED (prefix) | FIXED (ctx-bind) |
 |---|---|---|---|
 | ML-DSA-65 signature (B) | 3309 (constant) | 3309 (constant) | 3309 (constant) |
-| ECDSA-P256 signature (B) | mean 71.00, median 71 | mean 70.92, median 71 | mean 70.99, median 71 (DER encoding varies ±1–2 B trial-to-trial regardless of variant — normal integer-encoding variance, not a fix-related effect) |
+| ECDSA-P256 signature (B) | mean 70.87, median 71 | mean 70.91, median 71 | mean 71.01, median 71 (DER encoding varies ±1–2 B trial-to-trial regardless of variant — normal integer-encoding variance, not a fix-related effect) |
 | Composite total (B) | ~3380 | ~3380 | ~3380 |
 
 Confirms README §8's expectation exactly: **no measurable signature-size
@@ -279,16 +347,16 @@ never a change to `SerializeSignatureValue`'s structure.
 
 | Metric (µs) | VULNERABLE | FIXED (prefix) | FIXED (ctx-bind) |
 |---|---|---|---|
-| Sign (ML-DSA-65 + ECDSA-P256) | mean 102.0, median 81.1, p95 220.0 | mean 102.3, median 83.1, p95 215.1 | mean 101.7, median 81.3, p95 212.8 |
-| Verify (both components, AND-mode) | mean 80.1, median 71.1, p95 130.0 | mean 79.8, median 71.3, p95 128.5 | mean 79.2, median 71.1, p95 126.1 |
-| Context-B guard check alone | mean 0.035, median 0.024, p95 0.078 | mean 0.037, median 0.025, p95 0.095 | mean 0.032, median 0.025, p95 0.067 |
+| Sign (ML-DSA-65 + ECDSA-P256) | mean 101.6, median 81.6, p95 213.9 | mean 98.8, median 80.8, p95 200.4 | mean 95.8, median 79.2, p95 194.6 |
+| Verify (both components, AND-mode) | mean 79.4, median 71.0, p95 129.3 | mean 77.3, median 71.1, p95 120.1 | mean 75.4, median 71.0, p95 90.1 |
+| Context-B guard check alone | mean 0.033, median 0.024, p95 0.074 | mean 0.040, median 0.025, p95 0.088 | mean 0.034, median 0.029, p95 0.058 |
 
 The guard-check cost (a `memcmp` over ≤33 bytes, or a one-byte length
 compare plus a 16-byte `memcmp`) is **three to four orders of magnitude
 smaller** than the ML-DSA-65 sign/verify cost it sits next to — confirms
 README §8's "negligible cost" expectation for both mitigations directly.
 The sign/verify differences between variants are small in this run
-(means within 0.6 µs, medians within 2 µs) and are consistent with
+(means within 5.8 µs, medians within 2.4 µs) and are consistent with
 system scheduling noise on a shared VM, not a real effect (the first run
 of this benchmark, before the rebuild, showed larger swings, e.g. 103 vs
 127 µs sign mean, for the same reason): VULNERABLE and FIXED-prefix sign the *identical* bytes
@@ -299,23 +367,113 @@ particular is noise, not signal.
 
 | Metric | VULNERABLE (`ctx=""`) | FIXED (prefix) | FIXED (ctx-bind) |
 |---|---|---|---|
-| CertVerify sign+verify (µs, median) | 81.1 + 71.1 = 152.2 | 83.1 + 71.3 = 154.4 | 81.3 + 71.1 = 152.3 |
-| **Handshake median latency (ms, n=500/variant, v2)** | **1.136** | **1.114** | **1.138** |
+| CertVerify sign+verify (µs, median) | 81.6 + 71.0 = 152.6 | 80.8 + 71.1 = 151.9 | 79.2 + 71.0 = 150.2 |
+| **Handshake median latency (ms, n=500/variant, v2)** | **1.122** | **1.106** | **1.099** |
 | Composite signature size (B) | ~3380 | ~3380 | ~3380 |
+| Handshakes delayed ≥200 ms at 10% packet loss (§5.4; classical ECDSA: 35.5%) | 32.5% | 28.5% | 29.0% (pooled composite: 30.0%) |
 | Q2 cross-context result (ProVerif) | FALSE (attack) | TRUE | TRUE (against ctx-aware Context B only — FALSE against a bare one, §2) |
 | OpenSSL PoC: extracted-sig accepted? | yes | no | no (against ctx-aware Context B) / **yes** (against a bare Context B, §2) |
 
 Median is the primary handshake-latency figure for the overhead claim:
 it is far less sensitive than the mean or p95 to shared-VM scheduling
 spikes at this sample size. Means, p95, the run-order control and the v1
-runs are in §9. The three v2 medians are within 2.2% of each other
-(1.114–1.138 ms),
+runs are in §9. The three v2 medians are within 2.1% of each other
+(1.099–1.122 ms),
 consistent with §5.2's finding that the guard/ctx cost is negligible;
 FIXED-ctx's session-ctx derivation (one SHA-256 over 81 bytes per side)
 is not visible at this resolution. Recall that the VULNERABLE and
 FIXED-prefix handshakes are the same configuration (§4), so their
-0.022 ms gap is a direct measure of run-to-run noise — as large as the
-0.002–0.024 ms gaps to FIXED-ctx.
+0.016 ms gap is a direct measure of run-to-run noise — the same order as
+the 0.007–0.023 ms gaps to FIXED-ctx. (In the 2026-09-29 run the medians
+were 1.136 / 1.114 / 1.138 ms, i.e. a different ordering with the same
+~2% spread.)
+
+### 5.4 TLS 1.3 handshake under packet loss (`bench/results/packetloss_bench.csv`, n=200 per configuration per loss rate)
+
+**Setup** (`bench/run_packetloss_bench.sh`). The benchmark runs inside an
+unprivileged user + network namespace (`unshare -rn`, no root needed),
+whose own loopback gets a real kernel `netem` qdisc:
+`tc qdisc replace dev lo root netem loss <p>%`. netem drops each packet
+independently with probability p (no correlation); each packet crosses
+the loopback once, so both directions see p. The loopback MTU is set to
+1500 (Ethernet): at the default loopback MTU (65536) the whole server
+flight would fit in one segment, which would hide the composite
+signature's larger loss exposure. Four configurations run as concurrent
+servers and trials rotate across them, so run order cannot bias any of
+them:
+
+- the three composite variants (SignatureScheme `0x0908`, §4), and
+- a **classical baseline**: `ecdsa_secp256r1_sha256` with the same
+  certificate and ECDSA key (79-byte CertificateVerify message vs 3388
+  bytes for the composite).
+
+Two times are recorded per handshake: *handshake* (outgoing ClientHello →
+incoming server Finished, as in §5.3) and *total* (`connect()` start →
+server Finished, i.e. including the TCP handshake and any SYN
+retransmission, which is what a client actually waits). All 4000
+handshakes completed (100% success at every loss rate; per-handshake
+timeout 60 s).
+
+Composite variants pooled (n=600 per loss rate) vs classical (n=200);
+95% intervals are bootstrap (median) and Wilson (proportions):
+
+| Loss | Scheme | Handshake median (ms) | Total median (ms) [95% CI] | Total mean (ms) | Total p95 (ms) | Total ≥ 200 ms [95% CI] | Total ≥ 1 s [95% CI] |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0% | classical | 0.898 | 1.160 [1.127, 1.186] | 1.3 | 2.3 | 0.0% [0.0, 1.9] | 0.0% [0.0, 1.9] |
+| 0% | composite | 1.208 | 1.532 [1.488, 1.557] | 1.7 | 2.6 | 0.0% [0.0, 0.6] | 0.0% [0.0, 0.6] |
+| 1% | classical | 0.950 | 1.216 [1.185, 1.269] | 25.5 | 2.9 | 3.5% [1.7, 7.0] | 2.0% [0.8, 5.0] |
+| 1% | composite | 1.265 | 1.553 [1.516, 1.598] | 20.7 | 3.8 | 2.8% [1.8, 4.5] | 1.5% [0.8, 2.8] |
+| 2% | classical | 0.932 | 1.237 [1.195, 1.283] | 54.3 | 209.1 | 7.0% [4.2, 11.4] | 4.5% [2.4, 8.3] |
+| 2% | composite | 1.235 | 1.520 [1.495, 1.546] | 43.9 | 206.6 | 6.7% [4.9, 9.0] | 3.3% [2.2, 5.1] |
+| 5% | classical | 1.007 | 1.355 [1.298, 1.509] | 195.3 | 1050.9 | 24.5% [19.1, 30.9] | 15.5% [11.1, 21.2] |
+| 5% | composite | 1.287 | 1.600 [1.563, 1.629] | 145.8 | 1047.9 | 14.7% [12.1, 17.7] | 10.0% [7.8, 12.7] |
+| 10% | classical | 1.053 | 1.406 [1.307, 1.639] | 367.5 | 1399.8 | 35.5% [29.2, 42.3] | 20.0% [15.0, 26.1] |
+| 10% | composite | 1.404 | 1.720 [1.672, 1.803] | 372.3 | 1644.6 | 30.0% [26.5, 33.8] | 22.7% [19.5, 26.2] |
+
+Per-variant rows (n=200 each) are printed by `analysis/summarize.py`
+(`run_all.log`). They are not interpreted individually: at 10% loss the
+per-variant handshake p95 ranges from 213 ms (FIXED-ctx) to 979 ms
+(VULNERABLE), yet VULNERABLE and FIXED-prefix run identical code on the
+TLS path (§4), so differences of that size between single cells are
+sampling noise in the tail.
+
+Findings:
+
+1. **Typical case.** The composite handshake is about 0.3 ms slower than
+   classical ECDSA at every loss rate (handshake median 1.21–1.40 vs
+   0.90–1.05 ms). This is the ML-DSA-65 sign/verify cost of §5.2, not a
+   loss effect, and it does not grow with loss.
+2. **No loss penalty from the larger signature was observed.** The share
+   of handshakes delayed by a retransmission (≥ 200 ms, Linux's minimum
+   TCP RTO) tracks the loss rate for both schemes. At 1%, 2% and 10% the
+   composite and classical 95% intervals overlap (10%: 30.0% vs 35.5%),
+   although at MTU 1500 the composite server flight (~3.9 KB) needs about
+   three TCP segments where the classical one (~0.6 KB) needs one
+   (CertificateVerify alone is 3388 vs 79 bytes). At 5% the intervals do
+   *not* overlap in this run, but in the opposite direction from a size
+   penalty — classical 24.5% [19.1, 30.9] vs composite 14.7% [12.1, 17.7]
+   — and the previous full run (2026-09-30, 02:50 UTC; its CSV was
+   overwritten by this run and is not preserved) gave 17.0% vs 17.5% at
+   the same rate. With ten interval comparisons per run, one
+   non-overlap is within what chance produces; it is reported, not
+   interpreted as an effect. The ≥ 1 s shares overlap at every rate.
+3. **Under loss, delay is dominated by TCP recovery, not by the
+   signature.** Delayed handshakes cluster at ~200 ms (data-segment RTO)
+   and ~1–3 s (initial SYN RTO of 1 s and its backoff): at 10% loss, 64.0%
+   (classical) and 69.8% (composite) of handshakes finish in under 10 ms,
+   and only 0.5% / 0.2% fall between 10 and 200 ms. Means and p95 are
+   therefore driven by a few multi-second events and move by hundreds of
+   milliseconds between cells and runs; the medians and the ≥ 200 ms
+   shares above are the stable quantities.
+4. **Mitigations.** The three composite variants behave alike under loss
+   (≥ 200 ms at 10%: 32.5% / 28.5% / 29.0%), as expected from §5.2 (the
+   guard/ctx cost is nanoseconds): no mitigation adds loss sensitivity.
+
+Scope: loopback within one host, random (uncorrelated) loss only, no
+added delay/RTT, one TLS connection at a time. Real links add RTT (which
+scales every retransmission timer) and often bursty loss; this benchmark
+isolates the effect of the larger signature on loss exposure, not
+end-to-end WAN latency.
 
 ## 6. Acceptance criteria (README §9) — status
 
@@ -325,7 +483,7 @@ FIXED-prefix handshakes are the same configuration (§4), so their
 - [x] FIXED-prefix and FIXED-ctx: Q2/Q3 TRUE (FIXED-ctx: against a ctx-aware Context B — see §2's documented, empirically-confirmed scope caveat)
 - [x] OpenSSL: baseline composite-ML-DSA signing/verification works — **as a controlled reproduction** (composite_demo), not a native oqs-provider TLS handshake (§4)
 - [x] OpenSSL: stripping/cross-context PoC accepted in VULNERABLE, rejected in FIXED, with logs — consistent with the ProVerif finding (§4)
-- [x] All three benchmarks produce results/ CSVs, including TLS 1.3 handshake latency (`bench/results/handshake_bench_v2_n500.csv`, n=500/variant; v1 runs kept as `handshake_bench_n100.csv` / `handshake_bench_n500.csv`) — on a locally patched libssl, see §7 item 2
+- [x] All three benchmarks produce results/ CSVs, including TLS 1.3 handshake latency (`bench/results/handshake_bench_v2_n500.csv`, n=500/variant; v1 runs kept as `handshake_bench_n100.csv` / `handshake_bench_n500.csv`) — on a locally patched libssl, see §7 item 2; plus handshake latency under 0–10% packet loss vs a classical ECDSA baseline (`bench/results/packetloss_bench.csv`, §5.4)
 - [x] `RESULTS.md` written, framing the contribution honestly (this document): symbolic + real-impl + O-RAN context still to be added in the paper's intro/motivation (README Non-Goal: framing-only, no RAN stack modeled here); Bindel-Hale cited above; `ctx=""` assumption named as the tested hypothesis throughout §1-§2.
 
 ## 7. Deviations from the original plan (README), reported per the Honesty rule
@@ -390,19 +548,22 @@ rather than the separate provider the brief specified (§7 item 2):
 
 Handshake statistics (ClientHello sent → server Finished received,
 localhost, shared VM; median = standard two-middle average; p95 =
-nearest-rank):
+nearest-rank). v2 rows are from the final re-run (2026-09-30, 07:31 UTC,
+the same `run_all.sh` run as every other number in §5); v1 rows are the
+original Option C runs (2026-09-28). The S3 `fixed_keysep` handshake rows
+from the same run are in `RESULTS3.md` §4:
 
 | Setup | Variant | n | Mean (ms) | Median (ms) | p95 (ms) |
 |---|---|---:|---:|---:|---:|
-| **v2** | VULNERABLE (`ctx=""`) | 500 | 1.230 | 1.136 | 1.779 |
-| **v2** | FIXED (prefix) | 500 | 1.197 | 1.114 | 1.660 |
-| **v2** | FIXED (ctx-bind, session) | 500 | 1.194 | 1.138 | 1.483 |
-| v2, reversed order | FIXED (ctx-bind, session) — run 1st | 500 | 1.302 | 1.181 | 1.814 |
-| v2, reversed order | FIXED (prefix) — run 2nd | 500 | 1.251 | 1.167 | 1.744 |
-| v2, reversed order | VULNERABLE (`ctx=""`) — run 3rd | 500 | 1.255 | 1.184 | 1.721 |
-| v2 | VULNERABLE (`ctx=""`) | 100 | 1.123 | 1.073 | 1.430 |
-| v2 | FIXED (prefix) | 100 | 1.082 | 1.058 | 1.309 |
-| v2 | FIXED (ctx-bind, session) | 100 | 1.081 | 1.068 | 1.268 |
+| **v2** | VULNERABLE (`ctx=""`) | 500 | 1.152 | 1.122 | 1.416 |
+| **v2** | FIXED (prefix) | 500 | 1.140 | 1.106 | 1.370 |
+| **v2** | FIXED (ctx-bind, session) | 500 | 1.137 | 1.099 | 1.408 |
+| v2, reversed order | FIXED (ctx-bind, session) — run 1st | 500 | 1.166 | 1.134 | 1.400 |
+| v2, reversed order | FIXED (prefix) — run 2nd | 500 | 1.385 | 1.160 | 2.589 |
+| v2, reversed order | VULNERABLE (`ctx=""`) — run 3rd | 500 | 1.172 | 1.134 | 1.472 |
+| v2 | VULNERABLE (`ctx=""`) | 100 | 1.190 | 1.104 | 1.702 |
+| v2 | FIXED (prefix) | 100 | 1.158 | 1.124 | 1.397 |
+| v2 | FIXED (ctx-bind, session) | 100 | 1.183 | 1.147 | 1.612 |
 | v1 | VULNERABLE (`ctx=""`) | 500 | 1.572 | 1.399 | 2.387 |
 | v1 | FIXED (prefix) | 500 | 1.572 | 1.386 | 2.431 |
 | v1 | FIXED (ctx-bind) | 500 | 1.569 | 1.373 | 2.536 |
@@ -435,19 +596,36 @@ the n=500 run for all three variants (≈1.7–1.9 → ≈1.57 ms), which is
 also consistent with run-level VM load variation rather than anything
 variant-specific.
 
-**p95 ordering in v2, and a run-order control.** With the v2 harness the
-p95 ordering *is* the same at n=100 and n=500 (VULNERABLE > FIXED-prefix
-> FIXED-ctx). That order is also the order the variants are run in, and
-VULNERABLE vs FIXED-prefix — identical code on the TLS path (§4) —
-differ by 0.12 ms at both sizes, which no per-variant cost can explain.
-To test this, the n=500 run was repeated with the variant order reversed
-(`VARIANTS="fixed_ctx fixed_prefix vulnerable"`). The tail follows run
-position, not variant: FIXED-ctx, now run first, has the worst p95
-(1.814 ms) and VULNERABLE, now last, the best (1.721 ms). The stable v2
-ordering is therefore a warm-up/run-order effect of the harness, and
-neither mitigation shows a measurable tail-latency cost. The medians in
-§5.3 are what the overhead claim rests on; they stay within 2.2% of each
-other in the forward run and within 1.5% in the reversed run.
+**p95 ordering in v2, a run-order control, and a correction.** In the
+2026-09-29 re-run (commit `6e7c804`) the v2 p95 ordering was the same at
+n=100 and n=500 (VULNERABLE > FIXED-prefix > FIXED-ctx), which is also
+the order the variants run in; a reversed-order n=500 run then put the
+worst tail on whichever variant ran first. That run was read as a
+warm-up/run-order effect. **The later re-runs do not reproduce it**, so
+that attribution is withdrawn. (Two intermediate 2026-09-30 runs, at
+02:50 and earlier, also contradicted it; their CSVs were overwritten by
+later runs before being committed, so only the committed 09-29 run and
+the final run are tabulated.)
+
+| v2 run (p95, ms) | VULNERABLE | FIXED-prefix | FIXED-ctx | worst tail |
+|---|---:|---:|---:|---|
+| 09-29, n=500, forward | 1.779 | 1.660 | 1.483 | VULNERABLE (ran 1st) |
+| 09-29, n=500, reversed | 1.721 | 1.744 | 1.814 | FIXED-ctx (ran 1st) |
+| 09-30 final, n=500, forward | 1.416 | 1.370 | 1.408 | VULNERABLE (ran 1st) |
+| 09-30 final, n=500, reversed | 1.472 | 2.589 | 1.400 | FIXED-prefix (ran 2nd) |
+| 09-30 final, n=100, forward | 1.702 | 1.397 | 1.612 | VULNERABLE (ran 1st) |
+
+Neither the variant nor its run position predicts the worst tail across
+runs. A large gap separates VULNERABLE and FIXED-prefix — identical
+code on the TLS path (§4) — in the final reversed run (1.472 vs
+2.589 ms), which no per-variant cost can explain; a single configuration
+also moves by 1.2 ms between the two final runs (FIXED-prefix: 1.370
+forward vs 2.589 reversed). The tail differences are therefore VM
+scheduling noise, and neither mitigation shows a measurable tail-latency
+cost. The medians in §5.3 are what the overhead claim rests on; in the
+final run they stay within 2.1% (forward, 1.099–1.122 ms), 2.4%
+(reversed, 1.134–1.160 ms) and 3.9% (n=100, 1.104–1.147 ms) of each
+other.
 
 These numbers measure the patched local TLS PoC with sidecar ML-DSA keys
 (read from disk on each CertificateVerify, so a small file-I/O cost is

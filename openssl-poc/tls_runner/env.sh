@@ -5,12 +5,14 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 OPENSSL_ROOT="$ROOT/openssl-poc/setup/openssl-3.0.13"
 OQS_ROOT="$ROOT/openssl-poc/setup/oqs-install"
 CERT_DIR="$ROOT/openssl-poc/certs"
-KEY_DIR="$CERT_DIR/composite-keydir"
+# KEY_DIR / SERVER_CERT / SERVER_KEY may be overridden, e.g. with the S3
+# dedicated TLS key from certs/make_keysep_tls_key.sh.
+KEY_DIR="${KEY_DIR:-$CERT_DIR/composite-keydir}"
 RUNNER_DIR="$ROOT/openssl-poc/tls_runner"
 CLIENT="$RUNNER_DIR/tls_client"
 SERVER="$RUNNER_DIR/tls_server"
-SERVER_CERT="$CERT_DIR/composite-server.crt"
-SERVER_KEY="$CERT_DIR/composite-server.key"
+SERVER_CERT="${SERVER_CERT:-$CERT_DIR/composite-server.crt}"
+SERVER_KEY="${SERVER_KEY:-$CERT_DIR/composite-server.key}"
 
 export LD_LIBRARY_PATH="$OPENSSL_ROOT:$OQS_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export OPENSSL_CONF=/dev/null
