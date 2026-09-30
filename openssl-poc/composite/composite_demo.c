@@ -44,6 +44,7 @@
 #include <openssl/err.h>
 
 #include <oqs/oqs.h>
+#include "composite_tls.h"
 
 #define OQS_ALG OQS_SIG_alg_ml_dsa_65
 static const char *PREFIX = "CompositeAlgorithmSignatures2025"; /* SIGS SS2.2 */
@@ -115,6 +116,42 @@ static void ph_sha512(const uint8_t *m, size_t mlen, uint8_t out[64]) {
     EVP_MD_CTX_free(ctx);
 }
 
+/* TLS-path ctx for the patched libssl CertificateVerify adapter.
+ * COMPOSITE_TLS_CTX_MODE unset/"empty" -> ctx="" (VULNERABLE, FIXED-prefix);
+ * "session" -> 16-byte session-bound ctx (FIXED-ctx), same length as the
+ * splice/replay PoC's ctx:
+ *   ctx = SHA-256("COMPOSITE-TLS-CTX" || client_random || server_random)[0..16)
+ * Both randoms are in the transcript, so each peer derives it independently. */
+int composite_tls_ctx(const uint8_t client_random[32],
+                      const uint8_t server_random[32],
+                      uint8_t ctx[255], uint8_t *ctx_len) {
+    static const char tag[] = "COMPOSITE-TLS-CTX";
+    const char *mode = getenv("COMPOSITE_TLS_CTX_MODE");
+    uint8_t digest[32];
+    EVP_MD_CTX *md;
+    int ok;
+
+    if (mode == NULL || *mode == '\0' || strcmp(mode, "empty") == 0) {
+        *ctx_len = 0;
+        return 1;
+    }
+    if (strcmp(mode, "session") != 0)
+        return 0;
+    md = EVP_MD_CTX_new();
+    ok = md != NULL
+         && EVP_DigestInit_ex(md, EVP_sha256(), NULL) == 1
+         && EVP_DigestUpdate(md, tag, strlen(tag)) == 1
+         && EVP_DigestUpdate(md, client_random, 32) == 1
+         && EVP_DigestUpdate(md, server_random, 32) == 1
+         && EVP_DigestFinal_ex(md, digest, NULL) == 1;
+    EVP_MD_CTX_free(md);
+    if (!ok)
+        return 0;
+    memcpy(ctx, digest, 16);
+    *ctx_len = 16;
+    return 1;
+}
+
 /* RFC 8446 SS4.4.3 CertificateVerify signing input:
  *   64 x 0x20  || context_string || 0x00 || Hash(Handshake Context)
  * We use the literal server context string and a fresh random 32-byte
@@ -164,7 +201,82 @@ static int ecdsa_verify(EVP_PKEY *pk, const uint8_t *msg, size_t mlen,
     return rc == 1;
 }
 
+int composite_tls_sign(EVP_PKEY *trad_sk, const char *mldsa_sk_path,
+                       const uint8_t *ctx, uint8_t ctx_len,
+                       const uint8_t *message, size_t message_len,
+                       uint8_t **signature, size_t *signature_len) {
+    size_t mldsa_sk_len, mldsa_sig_len, trad_sig_len;
+    uint8_t ph[64];
+    size_t mprime_len;
+    uint8_t *mldsa_sk = NULL, *mprime = NULL;
+    uint8_t *mldsa_sig = NULL, *trad_sig = NULL, *combined = NULL;
+    OQS_SIG *sig = NULL;
+
+    mldsa_sk = read_file(mldsa_sk_path, &mldsa_sk_len);
+    sig = OQS_SIG_new(OQS_ALG);
+    if (sig == NULL || mldsa_sk_len != sig->length_secret_key)
+        goto err;
+    ph_sha512(message, message_len, ph);
+    mprime = build_mprime(ctx, ctx_len, ph, sizeof(ph), &mprime_len);
+    mldsa_sig = malloc(sig->length_signature);
+    if (mldsa_sig == NULL
+        || OQS_SIG_sign_with_ctx_str(sig, mldsa_sig, &mldsa_sig_len,
+                                     mprime, mprime_len,
+                                     (const uint8_t *)LABEL, strlen(LABEL),
+                                     mldsa_sk) != OQS_SUCCESS)
+        goto err;
+    trad_sig = ecdsa_sign(trad_sk, mprime, mprime_len, &trad_sig_len);
+    combined = OPENSSL_malloc(mldsa_sig_len + trad_sig_len);
+    if (combined == NULL)
+        goto err;
+    memcpy(combined, mldsa_sig, mldsa_sig_len);
+    memcpy(combined + mldsa_sig_len, trad_sig, trad_sig_len);
+    *signature = combined;
+    *signature_len = mldsa_sig_len + trad_sig_len;
+    OQS_SIG_free(sig);
+    free(mldsa_sk); free(mprime); free(mldsa_sig); free(trad_sig);
+    return 1;
+err:
+    OQS_SIG_free(sig);
+    OPENSSL_free(combined);
+    free(mldsa_sk); free(mprime); free(mldsa_sig); free(trad_sig);
+    return 0;
+}
+
+int composite_tls_verify(EVP_PKEY *trad_pk, const char *mldsa_pk_path,
+                         const uint8_t *ctx, uint8_t ctx_len,
+                         const uint8_t *message, size_t message_len,
+                         const uint8_t *signature, size_t signature_len) {
+    size_t mldsa_pk_len, mldsa_sig_len, trad_sig_len, mprime_len;
+    uint8_t ph[64];
+    uint8_t *mldsa_pk = NULL, *mprime = NULL;
+    OQS_SIG *sig = NULL;
+    int result = 0;
+
+    mldsa_pk = read_file(mldsa_pk_path, &mldsa_pk_len);
+    sig = OQS_SIG_new(OQS_ALG);
+    if (sig == NULL || mldsa_pk_len != sig->length_public_key
+        || signature_len <= sig->length_signature)
+        goto out;
+    mldsa_sig_len = sig->length_signature;
+    trad_sig_len = signature_len - mldsa_sig_len;
+    ph_sha512(message, message_len, ph);
+    mprime = build_mprime(ctx, ctx_len, ph, sizeof(ph), &mprime_len);
+    result = OQS_SIG_verify_with_ctx_str(sig, mprime, mprime_len,
+                                         signature, mldsa_sig_len,
+                                         (const uint8_t *)LABEL, strlen(LABEL),
+                                         mldsa_pk) == OQS_SUCCESS
+             && ecdsa_verify(trad_pk, mprime, mprime_len,
+                             signature + mldsa_sig_len, trad_sig_len);
+out:
+    OQS_SIG_free(sig);
+    free(mldsa_pk); free(mprime);
+    return result;
+}
+
 /* ---------------- key I/O ---------------- */
+
+#ifndef COMPOSITE_TLS_LIBRARY
 
 static void ecdsa_save(EVP_PKEY *pkey, const char *pub_path, const char *priv_path) {
     FILE *f;
@@ -509,3 +621,4 @@ int main(int argc, char **argv) {
     OQS_destroy();
     return 0;
 }
+#endif

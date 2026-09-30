@@ -21,9 +21,11 @@ substrates are complementary and neither alone is the contribution:
 signatures has ALREADY been analyzed *computationally* (Bindel-Hale 2023; eprint
 2025/2059) and defined in IETF drafts. This project's novelty is **NOT** "discovering
 non-separability." It is:
-1. the **first symbolic (ProVerif) protocol-level analysis** of composite ML-DSA
-   *inside the TLS 1.3 handshake*, specifically the interaction of the draft-mandated
-   `ctx=""` with TLS's own domain separation;
+1. the **first symbolic (ProVerif) protocol-level analysis of composite-signature
+   non-separability specifically inside TLS 1.3's `CertificateVerify` domain
+   separation** (the draft-mandated `ctx=""` interacting with TLS's own context
+   string) — prior formal work on post-quantum TLS analyzes hybrid *key exchange*
+   (KEMTLS, hybrid PQ TLS 1.2), not hybrid *signatures*; see RESULTS.md Related Work;
 2. **real-implementation validation** on OpenSSL/oqs; and
 3. **contextualization for O-RAN/AI-RAN** (multi-vendor, quantum-migration setting).
 State this explicitly and cite Bindel-Hale everywhere the property is discussed. Do not
@@ -136,7 +138,9 @@ composite-mldsa-tls-analysis/
 │   ├── setup/                        (build OpenSSL 3.x + oqs-provider notes/scripts)
 │   ├── certs/                        (generate composite ML-DSA certs, e.g.
 │   │                                  id-MLDSA65-ECDSA-P256 / p384-mldsa65)
-│   ├── server.sh / client.sh         (baseline composite-ML-DSA TLS 1.3 handshake)
+│   ├── composite/                    (composite combiner, also compiled into patched libssl)
+│   ├── tls_runner/                   (tls_server.c / tls_client.c / run_tls_handshake.sh:
+│   │                                  composite-ML-DSA TLS 1.3 handshake, SignatureScheme 0x0908)
 │   ├── attacker/                     (stripping / cross-context reuse PoC scripts)
 │   └── logs/
 ├── bench/

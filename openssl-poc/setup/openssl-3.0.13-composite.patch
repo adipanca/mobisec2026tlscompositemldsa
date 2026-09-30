@@ -1,0 +1,116 @@
+# Adds composite ML-DSA-65 + ECDSA-P256 TLS 1.3 SignatureScheme 0x0908 to OpenSSL 3.0.13 libssl.
+# Also needs: ln -s ../../composite openssl-3.0.13/composite  (see README.md, Option C section)
+diff -ruN a/ssl/build.info b/ssl/build.info
+--- a/ssl/build.info	2026-09-28 18:07:45.319479308 +0900
++++ b/ssl/build.info	2026-09-28 18:07:45.320793474 +0900
+@@ -29,7 +29,7 @@
+         bio_ssl.c ssl_err.c ssl_err_legacy.c tls_srp.c t1_trce.c ssl_utst.c \
+         record/ssl3_buffer.c record/ssl3_record.c record/dtls1_bitmap.c \
+         statem/statem.c record/ssl3_record_tls13.c \
+-        tls_depr.c $KTLSSRC
++        tls_depr.c ../composite/composite_demo.c $KTLSSRC
+ # For shared builds we need to include the libcrypto packet.c and sources
+ # needed in providers (s3_cbc.c and record/tls_pad.c) in libssl as well.
+ SHARED_SOURCE[../libssl]=record/tls_pad.c ../crypto/packet.c
+diff -ruN a/ssl/ssl_local.h b/ssl/ssl_local.h
+--- a/ssl/ssl_local.h	2026-09-28 18:07:45.325927197 +0900
++++ b/ssl/ssl_local.h	2026-09-28 18:07:45.327552129 +0900
+@@ -2147,6 +2147,7 @@
+ 
+ /* Sigalgs values */
+ #define TLSEXT_SIGALG_ecdsa_secp256r1_sha256                    0x0403
++#define TLSEXT_SIGALG_composite_mldsa65_ecdsa_p256_sha512       0x0908
+ #define TLSEXT_SIGALG_ecdsa_secp384r1_sha384                    0x0503
+ #define TLSEXT_SIGALG_ecdsa_secp521r1_sha512                    0x0603
+ #define TLSEXT_SIGALG_ecdsa_sha224                              0x0303
+diff -ruN a/ssl/statem/statem_lib.c b/ssl/statem/statem_lib.c
+--- a/ssl/statem/statem_lib.c	2026-09-28 18:07:45.333459116 +0900
++++ b/ssl/statem/statem_lib.c	2026-09-28 18:07:45.334939333 +0900
+@@ -9,6 +9,7 @@
+  */
+ 
+ #include <limits.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
+ #include "../ssl_local.h"
+@@ -20,6 +21,7 @@
+ #include <openssl/rsa.h>
+ #include <openssl/x509.h>
+ #include <openssl/trace.h>
++#include "../../composite/composite_tls.h"
+ 
+ /*
+  * Map error codes to TLS/SSL alart types.
+@@ -310,6 +312,20 @@
+         goto err;
+     }
+ 
++    if (lu->sigalg == TLSEXT_SIGALG_composite_mldsa65_ecdsa_p256_sha512) {
++        const char *mldsa_sk_path = getenv("COMPOSITE_MLDSA_SK");
++        uint8_t cctx[255], cctx_len;
++        if (mldsa_sk_path == NULL
++            || !composite_tls_ctx(s->s3.client_random, s->s3.server_random,
++                                  cctx, &cctx_len)
++            || !composite_tls_sign(pkey, mldsa_sk_path, cctx, cctx_len,
++                                   hdata, hdatalen, &sig, &siglen)) {
++            SSLfatal(s, SSL_AD_INTERNAL_ERROR, ERR_R_EVP_LIB);
++            goto err;
++        }
++        goto write_cert_verify;
++    }
++
+     if (EVP_DigestSignInit_ex(mctx, &pctx,
+                               md == NULL ? NULL : EVP_MD_get0_name(md),
+                               s->ctx->libctx, s->ctx->propq, pkey,
+@@ -374,6 +390,7 @@
+     }
+ #endif
+ 
++write_cert_verify:
+     if (!WPACKET_sub_memcpy_u16(pkt, sig, siglen)) {
+         SSLfatal(s, SSL_AD_INTERNAL_ERROR, ERR_R_INTERNAL_ERROR);
+         goto err;
+@@ -489,6 +506,21 @@
+     OSSL_TRACE1(TLS, "Using client verify alg %s\n",
+                 md == NULL ? "n/a" : EVP_MD_get0_name(md));
+ 
++    if (s->s3.tmp.peer_sigalg->sigalg
++        == TLSEXT_SIGALG_composite_mldsa65_ecdsa_p256_sha512) {
++        const char *mldsa_pk_path = getenv("COMPOSITE_MLDSA_PK");
++        uint8_t cctx[255], cctx_len;
++        if (mldsa_pk_path == NULL
++            || !composite_tls_ctx(s->s3.client_random, s->s3.server_random,
++                                  cctx, &cctx_len)
++            || !composite_tls_verify(pkey, mldsa_pk_path, cctx, cctx_len,
++                                     hdata, hdatalen, data, len)) {
++            SSLfatal(s, SSL_AD_DECRYPT_ERROR, SSL_R_BAD_SIGNATURE);
++            goto err;
++        }
++        goto cert_verify_success;
++    }
++
+     if (EVP_DigestVerifyInit_ex(mctx, &pctx,
+                                 md == NULL ? NULL : EVP_MD_get0_name(md),
+                                 s->ctx->libctx, s->ctx->propq, pkey,
+@@ -540,6 +572,7 @@
+         }
+     }
+ 
++cert_verify_success:
+     /*
+      * In TLSv1.3 on the client side we make sure we prepare the client
+      * certificate after the CertVerify instead of when we get the
+diff -ruN a/ssl/t1_lib.c b/ssl/t1_lib.c
+--- a/ssl/t1_lib.c	2026-09-28 18:07:45.340200153 +0900
++++ b/ssl/t1_lib.c	2026-09-28 18:07:45.341617787 +0900
+@@ -1048,6 +1048,9 @@
+ };
+ 
+ static const SIGALG_LOOKUP sigalg_lookup_tbl[] = {
++    {"mldsa65_ecdsa_p256_sha512", TLSEXT_SIGALG_composite_mldsa65_ecdsa_p256_sha512,
++     NID_sha512, SSL_MD_SHA512_IDX, EVP_PKEY_EC, SSL_PKEY_ECC,
++     NID_undef, NID_X9_62_prime256v1, 1},
+     {"ecdsa_secp256r1_sha256", TLSEXT_SIGALG_ecdsa_secp256r1_sha256,
+      NID_sha256, SSL_MD_SHA256_IDX, EVP_PKEY_EC, SSL_PKEY_ECC,
+      NID_ecdsa_with_SHA256, NID_X9_62_prime256v1, 1},

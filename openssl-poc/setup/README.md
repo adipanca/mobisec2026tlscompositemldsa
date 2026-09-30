@@ -1,7 +1,7 @@
 # OpenSSL / oqs-provider setup notes
 
 Status: Phase 5 (README §7 step 5). Read this before touching
-`openssl-poc/certs/`, `server.sh`, or `client.sh` — it records a finding
+`openssl-poc/certs/` or `openssl-poc/tls_runner/` — it records a finding
 that changes the shape of the rest of Phase 5/6, per README §10's Honesty
 Exits clause.
 
@@ -89,7 +89,7 @@ This project takes exactly that path:
   ML-DSA-65 + real ECDSA-P256 signature bytes and real OpenSSL EVP
   verification calls", not "does an off-the-shelf, standards-track TLS
   stack ship this bug." The TLS handshake integration
-  (`server.sh`/`client.sh`) drives this wrapper rather than a native
+  (`openssl-poc/tls_runner/`, Option C section below) drives this wrapper rather than a native
   oqs-provider composite `SignatureScheme` negotiation, for the same
   reason.
 - Every script and RESULTS.md section touching this phase says
@@ -102,3 +102,40 @@ against the same draft sections as the ProVerif model." The ProVerif
 Q1/Q2/Q3 correspondence still gets a real-implementation counterpart;
 it's just implemented one layer down from where README §5 originally
 assumed it would be.
+
+## Option C: patched OpenSSL 3.0.13 libssl (negotiated TLS 1.3 handshake)
+
+`TASK_BRIEF_OPTION_C.md` asked for a standalone OpenSSL provider
+(`composite_provider.so`) exposing the composite scheme as a TLS 1.3
+`SignatureScheme`. That is not possible on OpenSSL 3.0.x: a provider can
+contribute a TLS signature algorithm only through the `TLS-SIGALG`
+capability, which first shipped in OpenSSL 3.2. On 3.0.13, libssl's
+`sigalg_lookup_tbl` is a compiled-in table, so the scheme was added to
+libssl directly instead.
+
+- **Source**: `openssl-3.0.13.tar.gz` (upstream release tarball, kept
+  here), unpacked to `openssl-3.0.13/`.
+- **Patch**: `openssl-3.0.13-composite.patch` (apply with
+  `patch -p1 -d openssl-3.0.13 < openssl-3.0.13-composite.patch`):
+  - `ssl/ssl_local.h`, `ssl/t1_lib.c`: SignatureScheme `0x0908`,
+    name `mldsa65_ecdsa_p256_sha512`, keyed to the certificate's
+    ECDSA-P256 key.
+  - `ssl/statem/statem_lib.c`: for `0x0908`, CertificateVerify is
+    signed/verified by `composite_tls_sign`/`composite_tls_verify` over the
+    RFC 8446 §4.4.3 signing input, with ctx from `composite_tls_ctx`
+    (`COMPOSITE_TLS_CTX_MODE` = `empty` or `session`; session ctx =
+    SHA-256("COMPOSITE-TLS-CTX" || client_random || server_random)[0..16)).
+  - `ssl/build.info`: compiles `../composite/composite_demo.c` into libssl
+    (`openssl-3.0.13/composite` is a symlink to `openssl-poc/composite`).
+- **Build**: `./Configure --prefix=$PWD/_install enable-shared
+  -I<oqs-install>/include -DCOMPOSITE_TLS_LIBRARY
+  -L<oqs-install>/lib -Wl,--no-as-needed -loqs -lpthread -Wl,--as-needed`,
+  then `make -j$(nproc)` (exact options: `openssl-3.0.13/configdata.pm`).
+- **Keys**: the X.509 certificate (`openssl-poc/certs/composite-server.crt`)
+  carries only the ECDSA-P256 public key; the ML-DSA-65 key pair is a
+  sidecar (`openssl-poc/certs/composite-keydir/`, via
+  `COMPOSITE_MLDSA_SK`/`COMPOSITE_MLDSA_PK`). These are throwaway test
+  keys, committed deliberately for reproducibility.
+- **Runner**: `openssl-poc/tls_runner/` (`tls_server.c`, `tls_client.c`,
+  `run_tls_handshake.sh` for the Gate 2 checks,
+  `bench/run_handshake_bench.sh` for latency).

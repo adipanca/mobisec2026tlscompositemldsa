@@ -1,9 +1,4 @@
-.claude/
-
-# Vendored build trees (large, reproducible from setup/README.md pinned
-# commits -- not appropriate to commit into a paper repo)
-openssl-poc/setup/liboqs/
-openssl-poc/setup/oqs-provider/
-openssl-poc/setup/oqs-install/
-openssl-poc/setup/proverif-src/
-openssl-poc/composite/composite_demo
+# Intentionally empty: the full workspace is committed (sources, vendored
+# liboqs / oqs-provider / ProVerif / OpenSSL 3.0.13 trees, build outputs and
+# binaries) so the results can be reproduced from the repository alone.
+# Pinned upstream commits: openssl-poc/setup/README.md.

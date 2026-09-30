@@ -11,6 +11,7 @@ Output: prints Markdown tables to stdout (redirect into RESULTS.md by hand,
 so a human always reviews the numbers before they enter the paper).
 """
 import csv
+import math
 import re
 import statistics as stats
 import sys
@@ -70,9 +71,8 @@ def fmt(values):
     n = len(vals)
     mean = stats.mean(vals)
     median = stats.median(vals)
-    p95_idx = min(n - 1, int(round(0.95 * (n - 1))))
-    p95 = vals[p95_idx]
-    return f"{mean:.2f}", f"{median:.2f}", f"{p95:.2f}"
+    p95 = vals[math.ceil(0.95 * n) - 1]  # nearest-rank, as in RESULTS.md
+    return f"{mean:.3f}", f"{median:.3f}", f"{p95:.3f}"
 
 
 def summarize_bench():
