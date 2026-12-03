@@ -1,0 +1,14 @@
+[INF]: SR: Connection 62 created.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-keystore" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-truststore" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-server" "done" event on enabled data.
+[INF]: LN: Listening on 127.0.0.1:6513 for TLS connections.
+[INF]: SR: Triggering "libnetconf2-netconf-server" "done" event on enabled data.
+[INF]: LN: Accepted a new connection on 127.0.0.1:6513 from 127.0.0.1:59788.
+[ERR]: LN: TLS accept failed (unexpected eof while reading).
+[INF]: NP: Server terminated.
+[INF]: SR: Connection 62 destroyed.

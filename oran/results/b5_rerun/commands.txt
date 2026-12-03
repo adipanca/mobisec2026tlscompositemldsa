@@ -1,0 +1,3 @@
+# B5 rerun using the commands.txt environment and key paths
+env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=openssl-poc/certs/composite-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=oran/certs/client/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/b5_rerun/trace_server.txt netopeer2-server -d -v2 > oran/results/b5_rerun/server.log 2>&1 &
+printf <commands> | env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=oran/certs/client/mldsa_sk.bin COMPOSITE_MLDSA_PK=openssl-poc/certs/composite-keydir/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/b5_rerun/trace_client.txt netopeer2-cli > oran/results/b5_rerun/cli.log 2>&1

@@ -1,0 +1,9 @@
+# Classical baseline: offer/accept only ecdsa_secp256r1_sha256 (0x0403),
+# same certificates and ECDSA keys as the composite runs.
+openssl_conf = init
+[init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = sys
+[sys]
+SignatureAlgorithms = ecdsa_secp256r1_sha256

@@ -1,0 +1,53 @@
+[INF]: SR: Connection 123 created.
+[WRN]: SR: Connection with CID 122 is dead.
+[WRN]: SR: Recovering module "ietf-netconf-monitoring" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "nc-notifications" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-system-capabilities" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-ssh-common" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-tls-common" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-server" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-server" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 122.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[WRN]: SR: Recovering module "sysrepo-monitoring" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" running change subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" operational get subscription of CID 122.
+[WRN]: SR: Recovering module "ietf-keystore" running change subscription of CID 122.
+[INF]: SR: Triggering "ietf-keystore" "done" event on enabled data.
+[WRN]: SR: Recovering module "ietf-truststore" running change subscription of CID 122.
+[INF]: SR: Triggering "ietf-truststore" "done" event on enabled data.
+[WRN]: SR: Recovering module "ietf-netconf-server" running change subscription of CID 122.
+[INF]: SR: Triggering "ietf-netconf-server" "done" event on enabled data.
+[INF]: LN: Listening on 127.0.0.1:6513 for TLS connections.
+[WRN]: SR: Recovering module "libnetconf2-netconf-server" running change subscription of CID 122.
+[INF]: SR: Triggering "libnetconf2-netconf-server" "done" event on enabled data.
+[INF]: LN: Accepted a new connection on 127.0.0.1:6513 from 127.0.0.1:48068.
+[INF]: LN: Cert verify: depth 0.
+[INF]: LN: Cert verify: subject: /CN=smo-client.
+[INF]: LN: Cert verify: issuer: /CN=smo-client.
+[INF]: LN: Cert verify CTN: entry with a matching fingerprint found.
+[INF]: LN: Cert verify CTN: new client username recognized as "smo-client".
+[INF]: LN: Client certificate verified.
+[INF]: NP: Generated new event (netconf-session-start).
+[INF]: NP: Generated new event (pre get-schema).
+[INF]: NP: Module "ietf-datastores@<any>" was requested.
+[INF]: NP: Generated new event (post get-schema).
+[INF]: NP: Session 1: thread 2 event new RPC.
+[INF]: NP: Generated new event (pre get).
+[INF]: NP: Generated new event (post get).
+[INF]: NP: Session 1: thread 2 event new RPC.
+[INF]: NP: Generated new event (pre get).
+[INF]: NP: Generated new event (post get).
+[INF]: NP: Session 1: thread 1 event new RPC.
+[INF]: NP: Session 1: thread 0 event new RPC.
+[INF]: NP: Session 1: thread 0 event session terminated.
+[INF]: NP: Generated new event (netconf-session-end).
+[INF]: NP: Server terminated.
+[INF]: SR: Connection 123 destroyed.

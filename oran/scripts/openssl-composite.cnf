@@ -1,0 +1,9 @@
+# Composite variants: offer/accept only mldsa65_ecdsa_p256_sha512 (0x0908).
+# Applied by OpenSSL inside SSL_CTX_new() (system_default); no app change.
+openssl_conf = init
+[init]
+ssl_conf = ssl_sect
+[ssl_sect]
+system_default = sys
+[sys]
+SignatureAlgorithms = mldsa65_ecdsa_p256_sha512

@@ -1,0 +1,13 @@
+
+==== libnetconf2 v4.4.10 (TLS backend: patched OpenSSL; no mbedTLS present) [1.4G free] ====
+curl: (1) Protocol "https" is disabled
+sha256sum: /tmp/oran-build.ffiSft/libnetconf2.src: No such file or directory
+/tmp/oran-build.ffiSft/libnetconf2.src: FAILED open or read
+sha256sum: WARNING: 1 listed file could not be read
+SHA-256 mismatch: libnetconf2
+tar: : Cannot open: No such file or directory
+tar: Error is not recoverable: exiting now
+CMake Error: The source directory "/tmp/oran-build.ffiSft/libnetconf2" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+BUILD FAILED (exit 1); logs saved to /home/admin-vb/composite-mldsa-tls-analysis/oran/results/b4/build_failure/
+script exit code: 1

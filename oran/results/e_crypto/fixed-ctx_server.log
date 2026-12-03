@@ -1,0 +1,2201 @@
+verify depth is 1, must return a certificate
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1
+depth=0 CN = smo-client
+verify return:1

@@ -1,0 +1,11 @@
+# B3b composite session, 2026-10-01T04:11:55Z
+# server process:
+env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=openssl-poc/certs/composite-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=oran/certs/client/mldsa_pk.bin LD_PRELOAD=<scratch>/d1/hs_trace.so HS_TRACE_FILE=oran/results/b3/composite/trace_server.txt netopeer2-server -d -v2 > server.log 2>&1 &
+# client process (separate):
+printf '<commands below>' | env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=oran/certs/client/mldsa_sk.bin COMPOSITE_MLDSA_PK=openssl-poc/certs/composite-keydir/mldsa_pk.bin LD_PRELOAD=<scratch>/d1/hs_trace.so HS_TRACE_FILE=oran/results/b3/composite/trace_client.txt netopeer2-cli > cli.log 2>&1
+# netopeer2-cli commands:
+connect --tls --host localhost --port 6513 --cert oran/certs/client.crt --key oran/certs/client/client.key --trusted <scratch>/d1/server-trust.pem
+status
+get --filter-xpath /ietf-yang-library:yang-library/content-id
+disconnect
+cli exit=0

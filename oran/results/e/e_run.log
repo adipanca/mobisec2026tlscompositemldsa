@@ -1,0 +1,41 @@
+==== classical run1 (fwd)  load: 0.43 0.55 0.62
+tls_probe classical run=run1 order=fwd: 550 trials, 0 failed
+nc_probe classical run=run1 order=fwd: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== vulnerable run1 (fwd)  load: 0.33 0.52 0.61
+tls_probe vulnerable run=run1 order=fwd: 550 trials, 0 failed
+nc_probe vulnerable run=run1 order=fwd: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== fixed-ctx run1 (fwd)  load: 0.51 0.55 0.62
+tls_probe fixed-ctx run=run1 order=fwd: 550 trials, 0 failed
+nc_probe fixed-ctx run=run1 order=fwd: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== fixed-keysep run1 (fwd)  load: 0.47 0.54 0.62
+tls_probe fixed-keysep run=run1 order=fwd: 550 trials, 0 failed
+nc_probe fixed-keysep run=run1 order=fwd: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== vulnerable run2 (fwd)  load: 0.52 0.55 0.62
+tls_probe vulnerable run=run2 order=fwd: 550 trials, 0 failed
+nc_probe vulnerable run=run2 order=fwd: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== fixed-keysep run1 (rev)  load: 0.69 0.59 0.63
+tls_probe fixed-keysep run=run1 order=rev: 550 trials, 0 failed
+nc_probe fixed-keysep run=run1 order=rev: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== fixed-ctx run1 (rev)  load: 0.77 0.61 0.64
+tls_probe fixed-ctx run=run1 order=rev: 550 trials, 0 failed
+nc_probe fixed-ctx run=run1 order=rev: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== vulnerable run1 (rev)  load: 0.68 0.60 0.63
+tls_probe vulnerable run=run1 order=rev: 550 trials, 0 failed
+nc_probe vulnerable run=run1 order=rev: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== classical run1 (rev)  load: 1.25 0.72 0.67
+tls_probe classical run=run1 order=rev: 550 trials, 0 failed
+nc_probe classical run=run1 order=rev: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+==== vulnerable run2 (rev)  load: 1.14 0.71 0.67
+tls_probe vulnerable run=run2 order=rev: 550 trials, 0 failed
+nc_probe vulnerable run=run2 order=rev: 550 trials, 0 failed
+  gates before/after: 5/5, 5/5
+exit=0

@@ -1,0 +1,35 @@
+
+==== OpenSSL 3.0.13 + composite patch -> /home/admin-vb/oran-stack/ossl [1.4G free] ====
+
+==== PCRE2 10.49 [1.4G free] ====
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    OPENSSL_ROOT_DIR
+
+
+
+==== libyang v5.8.6 [1.4G free] ====
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    OPENSSL_ROOT_DIR
+
+
+
+==== libssh 0.12.2 (crypto: patched OpenSSL) [1.4G free] ====
+
+==== curl 8.22.0 (no TLS backend: the patched OpenSSL is the only TLS stack) [1.4G free] ====
+configure: WARNING: zlib disabled
+
+==== libnetconf2 v4.4.10 (TLS backend: patched OpenSSL; no mbedTLS present) [1.4G free] ====
+curl: (1) Protocol "https" is disabled
+sha256sum: /tmp/oran-build.gIzZ6m/libnetconf2.src: No such file or directory
+/tmp/oran-build.gIzZ6m/libnetconf2.src: FAILED open or read
+sha256sum: WARNING: 1 listed file could not be read
+SHA-256 mismatch: libnetconf2
+tar: : Cannot open: No such file or directory
+tar: Error is not recoverable: exiting now
+CMake Error: The source directory "/tmp/oran-build.gIzZ6m/libnetconf2" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+exit=1

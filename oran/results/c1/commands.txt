@@ -1,0 +1,7 @@
+# run_gates.sh composite on /home/admin-vb/oran-stack, 2026-10-01T06:35:34Z
+env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=openssl-poc/certs/composite-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=oran/certs/client/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/c1/trace_server.txt netopeer2-server -d -v2 > server.log 2>&1 &
+printf '<commands below>' | env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=oran/certs/client/mldsa_sk.bin COMPOSITE_MLDSA_PK=openssl-poc/certs/composite-keydir/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/c1/trace_client.txt netopeer2-cli > cli.log 2>&1
+connect --tls --host localhost --port 6513 --cert oran/certs/client.crt --key oran/certs/client/client.key --trusted /home/admin-vb/oran-stack/var/server-trust.pem
+status
+get --filter-xpath /ietf-yang-library:yang-library/content-id
+disconnect

@@ -1,0 +1,5 @@
+load_config: No saved configuration.
+cmd_connect: Trusted CA store in an unknown format.
+cmd_get: Not connected to a NETCONF server, no RPCs can be sent.
+disconnect: Not connected to any NETCONF server.
+Client is not connected to any NETCONF server.

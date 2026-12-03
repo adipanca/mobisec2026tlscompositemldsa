@@ -1,0 +1,41 @@
+load_config: No saved configuration.
+Current NETCONF session:
+  ID          : 1
+  Host        : 127.0.0.1
+  Port        : 6513
+  Transport   : TLS
+  Capabilities:
+	urn:ietf:params:netconf:base:1.0
+	urn:ietf:params:netconf:base:1.1
+	urn:ietf:params:netconf:capability:writable-running:1.0
+	urn:ietf:params:netconf:capability:candidate:1.0
+	urn:ietf:params:netconf:capability:confirmed-commit:1.1
+	urn:ietf:params:netconf:capability:rollback-on-error:1.0
+	urn:ietf:params:netconf:capability:validate:1.1
+	urn:ietf:params:netconf:capability:startup:1.0
+	urn:ietf:params:netconf:capability:xpath:1.0
+	urn:ietf:params:netconf:capability:with-defaults:1.0?basic-mode=explicit&also-supported=report-all,report-all-tagged,trim,explicit,
+	urn:ietf:params:netconf:capability:private-candidate:1.0
+	urn:ietf:params:netconf:capability:notification:1.0
+	urn:ietf:params:netconf:capability:interleave:1.0
+	urn:ietf:params:xml:ns:yang:ietf-inet-types?module=ietf-inet-types&revision=2025-12-22
+	urn:ietf:params:xml:ns:yang:ietf-yang-types?module=ietf-yang-types&revision=2025-12-22
+	urn:ietf:params:xml:ns:yang:ietf-yang-metadata?module=ietf-yang-metadata&revision=2016-08-05
+	urn:ietf:params:xml:ns:yang:ietf-netconf-acm?module=ietf-netconf-acm&revision=2018-02-14
+	urn:ietf:params:netconf:capability:yang-library:1.1?revision=2019-01-04&content-id=548989443
+	urn:sysrepo:plugind?module=sysrepo-plugind&revision=2022-08-26
+	urn:ietf:params:xml:ns:netconf:base:1.0?module=ietf-netconf&revision=2013-09-29&features=writable-running,candidate,confirmed-commit,rollback-on-error,validate,startup,url,xpath
+	urn:ietf:params:xml:ns:yang:ietf-netconf-with-defaults?module=ietf-netconf-with-defaults&revision=2011-06-01
+	urn:ietf:params:xml:ns:yang:ietf-netconf-notifications?module=ietf-netconf-notifications&revision=2012-02-06
+	urn:ietf:params:xml:ns:netconf:notification:1.0?module=notifications&revision=2008-07-14
+	urn:ietf:params:xml:ns:netmod:notification?module=nc-notifications&revision=2008-07-14
+	urn:ietf:params:xml:ns:yang:ietf-netconf-monitoring?module=ietf-netconf-monitoring&revision=2010-10-04
+	urn:ietf:params:xml:ns:yang:ietf-x509-cert-to-name?module=ietf-x509-cert-to-name&revision=2014-12-10
+	urn:ietf:params:xml:ns:yang:iana-crypt-hash?module=iana-crypt-hash&revision=2014-04-04&features=crypt-hash-md5,crypt-hash-sha-256,crypt-hash-sha-512
+DATA
+<data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <yang-library xmlns="urn:ietf:params:xml:ns:yang:ietf-yang-library">
+    <content-id>0xa5f27cb1</content-id>
+  </yang-library>
+</data>
+

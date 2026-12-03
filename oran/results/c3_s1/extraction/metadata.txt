@@ -1,0 +1,6 @@
+transcript_types=[1, 2, 8, 13, 11]
+ctx=dc450128bec8fc46122b840d58529d67
+Mprime_len=146
+scheme=0x0908
+sig_len=3380
+sigma_T_len=71

@@ -1,0 +1,7 @@
+# e_pcap.sh 2026-10-01T08:45:21Z n=20 mtus=65536 1500 (unprivileged netns)
+# lo offloads: tcp-segmentation-offload: off generic-segmentation-offload: off 
+classical mtu=65536: tls_probe classical run=pcap_mtu65536 order=capture: 20 trials, 0 failed nc_probe classical run=pcap_mtu65536 order=capture: 20 trials, 0 failed 
+vulnerable mtu=65536: tls_probe vulnerable run=pcap_mtu65536 order=capture: 20 trials, 0 failed nc_probe vulnerable run=pcap_mtu65536 order=capture: 20 trials, 0 failed 
+classical mtu=1500: tls_probe classical run=pcap_mtu1500 order=capture: 20 trials, 0 failed nc_probe classical run=pcap_mtu1500 order=capture: 20 trials, 0 failed 
+reset failed: leftover netopeer2/sysrepo process
+966473 netopeer2-server -d -v1

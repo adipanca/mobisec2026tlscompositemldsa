@@ -1,0 +1,9 @@
+transcript_types=[1, 2, 8, 13, 11]
+transcript_len=664
+transcript_hash_sha384=3e91d6eae1c446422d667e850b994780d443a2124a55eb943fb8e91bf98c4a297d217afb1fce7c3b212d800aef56521b
+M_tls_len=146
+Mprime_len=130
+scheme=0x0908
+sig_len=3379
+sigma_ML_len=3309
+sigma_T_len=70

@@ -1,0 +1,6 @@
+load_config: No saved configuration.
+nc ERROR: Communication socket unexpectedly closed.
+cmd_connect: Connecting to the localhost:6513 failed.
+cmd_get: Not connected to a NETCONF server, no RPCs can be sent.
+disconnect: Not connected to any NETCONF server.
+Client is not connected to any NETCONF server.

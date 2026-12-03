@@ -1,0 +1,4 @@
+server pid=966047
+affinity: pid 966047's current affinity list: 2
+LD_PRELOAD in environ: 0
+/home/admin-vb/oran-stack/ossl/lib/libssl.so.3

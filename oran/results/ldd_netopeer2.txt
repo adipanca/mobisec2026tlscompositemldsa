@@ -1,0 +1,99 @@
+# ldd evidence: which libssl/libcrypto the NETCONF stack loads
+# generated 2026-10-01T04:37:57Z by: ldd / readelf -d <file> (raw command output, no post-processing)
+# build: oran/scripts/build_stack.sh with ORAN_PREFIX=/home/admin-vb/oran-stack (run 3, log oran/results/b4/build_stack_run3.log)
+#   replaces the earlier Task A scratchpad-build version of this file
+#
+# patched libssl check: grep -ac mldsa65_ecdsa_p256_sha512 /home/admin-vb/oran-stack/ossl/lib/libssl.so.3 -> 1
+# system libssl check:  grep -ac mldsa65_ecdsa_p256_sha512 /lib/x86_64-linux-gnu/libssl.so.3 -> 0
+# openssl version (patched prefix): OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+# netopeer2-server -V: netopeer2-server 2.8.7
+
+$ readelf -d /home/admin-vb/oran-stack/stack/sbin/netopeer2-server | grep -E 'RUNPATH|RPATH'
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/admin-vb/oran-stack/stack/lib:/home/admin-vb/oran-stack/ossl/lib]
+$ ldd /home/admin-vb/oran-stack/stack/sbin/netopeer2-server
+	linux-vdso.so.1 (0x00007058eb6c7000)
+	libnetconf2.so.5 => /home/admin-vb/oran-stack/stack/lib/libnetconf2.so.5 (0x00007058eb61b000)
+	libyang.so.5 => /home/admin-vb/oran-stack/stack/lib/libyang.so.5 (0x00007058eb4c3000)
+	libsysrepo.so.8 => /home/admin-vb/oran-stack/stack/lib/libsysrepo.so.8 (0x00007058eb422000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007058eb200000)
+	libssl.so.3 => /home/admin-vb/oran-stack/ossl/lib/libssl.so.3 (0x00007058e9c00000)
+	libcrypto.so.3 => /home/admin-vb/oran-stack/ossl/lib/libcrypto.so.3 (0x00007058e9600000)
+	libssh.so.4 => /home/admin-vb/oran-stack/stack/lib/libssh.so.4 (0x00007058e9b4d000)
+	libcurl.so.4 => /home/admin-vb/oran-stack/stack/lib/libcurl.so.4 (0x00007058e9545000)
+	libcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x00007058eb1c4000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007058e945c000)
+	libpcre2-8.so.0 => /home/admin-vb/oran-stack/stack/lib/libpcre2-8.so.0 (0x00007058e93e9000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007058eb6c9000)
+
+$ readelf -d /home/admin-vb/oran-stack/stack/bin/netopeer2-cli | grep -E 'RUNPATH|RPATH'
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/admin-vb/oran-stack/stack/lib:/home/admin-vb/oran-stack/ossl/lib]
+$ ldd /home/admin-vb/oran-stack/stack/bin/netopeer2-cli
+	linux-vdso.so.1 (0x00007336388b9000)
+	libyang.so.5 => /home/admin-vb/oran-stack/stack/lib/libyang.so.5 (0x0000733638723000)
+	libnetconf2.so.5 => /home/admin-vb/oran-stack/stack/lib/libnetconf2.so.5 (0x00007336386a3000)
+	libcrypto.so.3 => /home/admin-vb/oran-stack/ossl/lib/libcrypto.so.3 (0x0000733638000000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000733637c00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007336385ab000)
+	libpcre2-8.so.0 => /home/admin-vb/oran-stack/stack/lib/libpcre2-8.so.0 (0x0000733638536000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007336388bb000)
+	libssl.so.3 => /home/admin-vb/oran-stack/ossl/lib/libssl.so.3 (0x0000733636600000)
+	libssh.so.4 => /home/admin-vb/oran-stack/stack/lib/libssh.so.4 (0x0000733637f4d000)
+	libcurl.so.4 => /home/admin-vb/oran-stack/stack/lib/libcurl.so.4 (0x0000733637e92000)
+	libcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x0000733637e58000)
+
+$ readelf -d /home/admin-vb/oran-stack/stack/lib/libnetconf2.so.5 | grep -E 'RUNPATH|RPATH'
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/admin-vb/oran-stack/stack/lib:/home/admin-vb/oran-stack/ossl/lib]
+$ ldd /home/admin-vb/oran-stack/stack/lib/libnetconf2.so.5
+	linux-vdso.so.1 (0x0000770574455000)
+	libssl.so.3 => /home/admin-vb/oran-stack/ossl/lib/libssl.so.3 (0x0000770572e00000)
+	libcrypto.so.3 => /home/admin-vb/oran-stack/ossl/lib/libcrypto.so.3 (0x0000770572800000)
+	libssh.so.4 => /home/admin-vb/oran-stack/stack/lib/libssh.so.4 (0x0000770572d4d000)
+	libcurl.so.4 => /home/admin-vb/oran-stack/stack/lib/libcurl.so.4 (0x0000770572745000)
+	libcrypt.so.1 => /lib/x86_64-linux-gnu/libcrypt.so.1 (0x0000770574384000)
+	libyang.so.5 => /home/admin-vb/oran-stack/stack/lib/libyang.so.5 (0x00007705725ed000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000770572200000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000770574457000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000770572504000)
+	libpcre2-8.so.0 => /home/admin-vb/oran-stack/stack/lib/libpcre2-8.so.0 (0x0000770572491000)
+
+$ readelf -d /home/admin-vb/oran-stack/stack/lib/libssh.so.4 | grep -E 'RUNPATH|RPATH'
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/admin-vb/oran-stack/stack/lib:/home/admin-vb/oran-stack/ossl/lib]
+$ ldd /home/admin-vb/oran-stack/stack/lib/libssh.so.4
+	linux-vdso.so.1 (0x00007e01d1372000)
+	libcrypto.so.3 => /home/admin-vb/oran-stack/ossl/lib/libcrypto.so.3 (0x00007e01d0c00000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e01d0800000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007e01d1374000)
+
+$ readelf -d /home/admin-vb/oran-stack/stack/lib/libsysrepo.so.8 | grep -E 'RUNPATH|RPATH'
+ 0x000000000000001d (RUNPATH)            Library runpath: [/home/admin-vb/oran-stack/stack/lib:/home/admin-vb/oran-stack/ossl/lib]
+$ ldd /home/admin-vb/oran-stack/stack/lib/libsysrepo.so.8
+	linux-vdso.so.1 (0x00007fa858900000)
+	libyang.so.5 => /home/admin-vb/oran-stack/stack/lib/libyang.so.5 (0x00007fa8586ff000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fa858400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fa858902000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fa858317000)
+	libpcre2-8.so.0 => /home/admin-vb/oran-stack/stack/lib/libpcre2-8.so.0 (0x00007fa85867d000)
+
+$ readelf -d /home/admin-vb/oran-stack/stack/lib/libcurl.so.4 | grep -E 'RUNPATH|RPATH'
+(none)
+$ ldd /home/admin-vb/oran-stack/stack/lib/libcurl.so.4
+	linux-vdso.so.1 (0x00007d2ac40dc000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d2ac3c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007d2ac40de000)
+
+$ cat /home/admin-vb/oran-stack/BUILD_INFO.txt
+built: 2026-10-01T04:37:34Z by oran/scripts/build_stack.sh
+repo commit: 52ce0da1eb0d960ae49e2aa7c25f15a8ce7467d4
+os: Ubuntu 24.04.2 LTS, kernel 7.0.0-31-generic, x86_64
+toolchain: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; cmake version 3.28.3; ninja 1.11.1
+openssl: OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024) + composite patch
+netopeer2-server: netopeer2-server 2.8.7
+source openssl: openssl-poc/setup/openssl-3.0.13.tar.gz sha256=88525753f79d3bec27d2fa7c66aa0b92b3aa9498dafd93d7cfa4b3780cdae313
+source patch: openssl-poc/setup/openssl-3.0.13-composite.patch sha256=a92aaa16b8b29a32bb4e1131955630ea15c78c89625e5335420dd3ec77fa0425
+source pcre2: https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz sha256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
+source libyang: https://github.com/CESNET/libyang/archive/refs/tags/v5.8.6.tar.gz sha256=6906b0f26c1d4494c5c2464313b16169ec92ccd07b45ecf3a1e9eb9cd7a55c0b
+source libssh: https://www.libssh.org/files/0.12/libssh-0.12.2.tar.xz sha256=49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f
+source curl: https://curl.se/download/curl-8.22.0.tar.gz sha256=d54dd598bf05927a726deb38df31c6a255ba83ff1de57c5d1464dac3ed8f44a1
+source libnetconf2: https://github.com/CESNET/libnetconf2/archive/refs/tags/v4.4.10.tar.gz sha256=ee52910da3e09f7cfb00f980ec7adb66b792373278b28ec43476934cb123112b
+source sysrepo: https://github.com/sysrepo/sysrepo/archive/refs/tags/v5.1.0.tar.gz sha256=e43d59320309f81c14f7f4224661253df767ebcc9a9b269a54b3577c96f406e4
+source netopeer2: https://github.com/CESNET/netopeer2/archive/refs/tags/v2.8.7.tar.gz sha256=15fc71bc79e0dd69d741b1c396615260971cf418029183456ece55ae68b4897f

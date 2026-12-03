@@ -1,4 +1,23 @@
-# Intentionally empty: the full workspace is committed (sources, vendored
-# liboqs / oqs-provider / ProVerif / OpenSSL 3.0.13 trees, build outputs and
-# binaries) so the results can be reproduced from the repository alone.
+# Almost everything in this workspace is committed (sources, vendored
+# liboqs / oqs-provider / ProVerif / OpenSSL trees, build outputs and binaries),
+# so the earlier results can be reproduced from the repository alone.
 # Pinned upstream commits: openssl-poc/setup/README.md.
+#
+# Exceptions (revisions4.md Task B, O1-style NETCONF/TLS session):
+# - The NETCONF stack is built OUTSIDE the repo by oran/scripts/build_stack.sh
+#   (default ~/oran-stack), so its build artifacts never land here.
+# - Files holding cleartext private keys are not committed:
+#   * the sysrepo keystore input and exports contain the server ECDSA private
+#     key (the same test key is committed earlier as
+#     openssl-poc/certs/composite-server.key);
+#   * oran/certs/client/ holds the client ECDSA key and ML-DSA-65 secret key;
+#     oran/certs/make_certs.sh regenerates them when absent (which also
+#     changes client.crt and requires re-importing the sysrepo config, see
+#     oran/README_sysrepo.md).
+oran/results/b3/in_keystore.xml
+oran/results/b3/sysrepo_config.xml
+oran/results/b4/sysrepo_config.xml
+oran/certs/client/
+
+# Context B PoC throwaway secret keys (EMULATED), not needed in git:
+oran/results/c2/keys/

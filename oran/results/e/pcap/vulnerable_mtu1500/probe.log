@@ -1,0 +1,2 @@
+tls_probe vulnerable run=pcap_mtu1500 order=capture: 20 trials, 0 failed
+nc_probe vulnerable run=pcap_mtu1500 order=capture: 20 trials, 0 failed

@@ -1,0 +1,14 @@
+CASE bare: accept (context_b[bare]: ACCEPT (tradVerify succeeded))
+MATCH bare: expected accept, got accept
+CASE prefix_guard: reject (context_b[prefix_guard]: input starts with composite Prefix (SS9.4 guard))
+MATCH prefix_guard: expected reject, got reject
+CASE ctx_aware: reject (context_b[ctx_aware]: ctx length mismatch)
+MATCH ctx_aware: expected reject, got reject
+
+=== summary ===
+bare=context_b[bare]: ACCEPT (tradVerify succeeded)
+prefix_guard=context_b[prefix_guard]: input starts with composite Prefix (SS9.4 guard)
+ctx_aware=context_b[ctx_aware]: ctx length mismatch
+nonvacuity_bare=context_b[bare]: ACCEPT (tradVerify succeeded)
+nonvacuity_prefix_guard=context_b[prefix_guard]: ACCEPT (tradVerify succeeded)
+nonvacuity_ctx_aware=context_b[ctx_aware]: ACCEPT (tradVerify succeeded)

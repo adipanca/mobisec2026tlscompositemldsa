@@ -1,0 +1,11 @@
+# B4e negative control '3_wrong_client_ecdsa_key' on ~/oran-stack: client presents its certificate with a WRONG ECDSA private key, 2026-10-01T04:56:54Z
+# server process:
+env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=openssl-poc/certs/composite-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=oran/certs/client/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/b4/negative/3_wrong_client_ecdsa_key/trace_server.txt netopeer2-server -d -v2 > server.log 2>&1 &
+# client process (separate):
+printf '<commands below>' | env OPENSSL_CONF=oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=oran/certs/client/mldsa_sk.bin COMPOSITE_MLDSA_PK=openssl-poc/certs/composite-keydir/mldsa_pk.bin LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=oran/results/b4/negative/3_wrong_client_ecdsa_key/trace_client.txt netopeer2-cli > cli.log 2>&1
+# netopeer2-cli commands:
+connect --tls --host localhost --port 6513 --cert oran/certs/client.crt --key <scratch>/d1/wrong/wrong_ec.key --trusted /home/admin-vb/oran-stack/var/server-trust.pem
+status
+get --filter-xpath /ietf-yang-library:yang-library/content-id
+disconnect
+cli exit=0

@@ -1,0 +1,21 @@
+# make_certs.sh -- 2026-10-01T03:05:55Z, OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
++ openssl req -x509 -new -key openssl-poc/certs/composite-server.key -config <CN=localhost> -sha256 -days 397 -out oran/certs/server.crt
++ openssl req -x509 -new -key oran/certs/client/client.key -config <CN=smo-client> -sha256 -days 397 -out oran/certs/client.crt
+server.crt (key: openssl-poc/certs/composite-server.key, sidecar: openssl-poc/certs/composite-keydir/)
+  subject=CN = localhost
+  notBefore=Oct  1 03:05:55 2026 GMT
+  notAfter=Nov  2 03:05:55 2027 GMT
+  validity days: 397
+  key: Public Key Algorithm: id-ecPublicKey, ASN1 OID: prime256v1
+  sha256 Fingerprint=4B:23:DE:B0:3D:0C:48:0A:97:47:A3:48:59:D4:AE:C2:69:A0:77:56:E1:29:AF:AA:91:5D:0E:25:E8:A5:BA:B2
+  sha1 Fingerprint=F3:89:F9:DC:C3:E0:2F:EE:6B:54:FE:B6:9F:4B:B0:C3:3F:18:EB:8B
+  certificate public key matches private key: yes (bae3bb2e6ab616e3)
+client.crt (key: oran/certs/client/client.key, sidecar: oran/certs/client/)
+  subject=CN = smo-client
+  notBefore=Oct  1 03:05:55 2026 GMT
+  notAfter=Nov  2 03:05:55 2027 GMT
+  validity days: 397
+  key: Public Key Algorithm: id-ecPublicKey, ASN1 OID: prime256v1
+  sha256 Fingerprint=84:34:E0:0B:8A:59:D0:08:3E:4D:A2:CB:05:C9:0E:FC:E4:84:C8:26:4C:54:EE:27:B2:9C:3B:F0:AB:19:84:F7
+  sha1 Fingerprint=4A:B3:C3:12:C8:00:16:C5:B3:24:77:E6:F2:13:BA:B5:17:46:D0:13
+  certificate public key matches private key: yes (0558d72cb143d084)

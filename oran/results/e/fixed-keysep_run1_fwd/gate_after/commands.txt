@@ -1,0 +1,8 @@
+# run_gates.sh composite on /home/admin-vb/oran-stack, 2026-10-01T08:40:38Z
+env OPENSSL_CONF=/home/admin-vb/composite-mldsa-tls-analysis/oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=/home/admin-vb/composite-mldsa-tls-analysis/openssl-poc/certs/keysep-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=/home/admin-vb/composite-mldsa-tls-analysis/oran/certs/client/mldsa_pk.bin  LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=/home/admin-vb/composite-mldsa-tls-analysis/oran/results/e/fixed-keysep_run1_fwd/gate_after/trace_server.txt netopeer2-server -d -v2 > server.log 2>&1 &
+printf '<commands below>' | env OPENSSL_CONF=/home/admin-vb/composite-mldsa-tls-analysis/oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=/home/admin-vb/composite-mldsa-tls-analysis/oran/certs/client/mldsa_sk.bin COMPOSITE_MLDSA_PK=/home/admin-vb/composite-mldsa-tls-analysis/openssl-poc/certs/keysep-keydir/mldsa_pk.bin  LD_PRELOAD=/home/admin-vb/oran-stack/hs_trace.so HS_TRACE_FILE=/home/admin-vb/composite-mldsa-tls-analysis/oran/results/e/fixed-keysep_run1_fwd/gate_after/trace_client.txt netopeer2-cli > cli.log 2>&1
+connect --tls --host localhost --port 6513 --cert /home/admin-vb/composite-mldsa-tls-analysis/oran/certs/client.crt --key /home/admin-vb/composite-mldsa-tls-analysis/oran/certs/client/client.key --trusted /home/admin-vb/oran-stack/var/e/server-trust-keysep.pem
+status
+get --filter-xpath /ietf-yang-library:yang-library/content-id
+disconnect
+cwd=/home/admin-vb/composite-mldsa-tls-analysis

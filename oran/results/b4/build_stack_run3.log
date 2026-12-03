@@ -1,0 +1,40 @@
+all 9 sources downloaded with /usr/bin/curl and SHA-256 verified
+
+==== libnetconf2 v4.4.10 (TLS backend: patched OpenSSL; no mbedTLS present) [1.3G free] ====
+
+==== sysrepo v5.1.0 [1.3G free] ====
+CMake Warning at CMakeLists.txt:622 (message):
+  Disabling sysrepo-plugind systemd support because libsystemd was not found.
+
+
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    OPENSSL_ROOT_DIR
+
+
+
+==== netopeer2 v2.8.7 [1.3G free] ====
+CMake Warning at CMakeLists.txt:315 (message):
+  Disabling netopeer2-server systemd support because libsystemd was not
+  found.
+
+
+
+==== done [1.3G free] ====
+built: 2026-10-01T04:37:34Z by oran/scripts/build_stack.sh
+repo commit: 52ce0da1eb0d960ae49e2aa7c25f15a8ce7467d4
+os: Ubuntu 24.04.2 LTS, kernel 7.0.0-31-generic, x86_64
+toolchain: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; cmake version 3.28.3; ninja 1.11.1
+openssl: OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024) + composite patch
+netopeer2-server: netopeer2-server 2.8.7
+source openssl: openssl-poc/setup/openssl-3.0.13.tar.gz sha256=88525753f79d3bec27d2fa7c66aa0b92b3aa9498dafd93d7cfa4b3780cdae313
+source patch: openssl-poc/setup/openssl-3.0.13-composite.patch sha256=a92aaa16b8b29a32bb4e1131955630ea15c78c89625e5335420dd3ec77fa0425
+source pcre2: https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz sha256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
+source libyang: https://github.com/CESNET/libyang/archive/refs/tags/v5.8.6.tar.gz sha256=6906b0f26c1d4494c5c2464313b16169ec92ccd07b45ecf3a1e9eb9cd7a55c0b
+source libssh: https://www.libssh.org/files/0.12/libssh-0.12.2.tar.xz sha256=49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f
+source curl: https://curl.se/download/curl-8.22.0.tar.gz sha256=d54dd598bf05927a726deb38df31c6a255ba83ff1de57c5d1464dac3ed8f44a1
+source libnetconf2: https://github.com/CESNET/libnetconf2/archive/refs/tags/v4.4.10.tar.gz sha256=ee52910da3e09f7cfb00f980ec7adb66b792373278b28ec43476934cb123112b
+source sysrepo: https://github.com/sysrepo/sysrepo/archive/refs/tags/v5.1.0.tar.gz sha256=e43d59320309f81c14f7f4224661253df767ebcc9a9b269a54b3577c96f406e4
+source netopeer2: https://github.com/CESNET/netopeer2/archive/refs/tags/v2.8.7.tar.gz sha256=15fc71bc79e0dd69d741b1c396615260971cf418029183456ece55ae68b4897f
+script exit code: 0

@@ -1,0 +1,60 @@
+[WRN]: SR: Connection with CID 143 is dead.
+[WRN]: SR: Recovering module "ietf-netconf-monitoring" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "nc-notifications" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-system-capabilities" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-ssh-common" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-tls-common" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-server" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-server" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-acm" running change subscription of CID 143.
+[WRN]: SR: Recovering module "sysrepo-monitoring" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-subscribed-notifications" operational get subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-keystore" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-truststore" running change subscription of CID 143.
+[WRN]: SR: Recovering module "ietf-netconf-server" running change subscription of CID 143.
+[WRN]: SR: Recovering module "libnetconf2-netconf-server" running change subscription of CID 143.
+[ERR]: LN: Session 1: Communication socket unexpectedly closed.
+[ERR]: LN: Session 2: Communication socket unexpectedly closed.
+[ERR]: LN: Session 3: Communication socket unexpectedly closed.
+[ERR]: LN: Session 4: Communication socket unexpectedly closed.
+[ERR]: LN: Session 5: Communication socket unexpectedly closed.
+[ERR]: LN: Session 6: Communication socket unexpectedly closed.
+[ERR]: LN: Session 7: Communication socket unexpectedly closed.
+[ERR]: LN: Session 8: Communication socket unexpectedly closed.
+[ERR]: LN: Session 9: Communication socket unexpectedly closed.
+[ERR]: LN: Session 10: Communication socket unexpectedly closed.
+[ERR]: LN: Session 11: Communication socket unexpectedly closed.
+[ERR]: LN: Session 12: Communication socket unexpectedly closed.
+[ERR]: LN: Session 13: Communication socket unexpectedly closed.
+[ERR]: LN: Session 14: Communication socket unexpectedly closed.
+[ERR]: LN: Session 15: Communication socket unexpectedly closed.
+[ERR]: LN: Session 16: Communication socket unexpectedly closed.
+[ERR]: LN: Session 17: Communication socket unexpectedly closed.
+[ERR]: LN: Session 18: Communication socket unexpectedly closed.
+[ERR]: LN: Session 19: Communication socket unexpectedly closed.
+[ERR]: LN: Session 20: Communication socket unexpectedly closed.
+[ERR]: LN: Session 21: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 22: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 23: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 24: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 25: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 26: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 27: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 28: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 29: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 30: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 31: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 32: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 33: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 34: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 35: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 36: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 37: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 38: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 39: Communication socket unexpectedly closed (OpenSSL).
+[ERR]: LN: Session 40: Communication socket unexpectedly closed (OpenSSL).

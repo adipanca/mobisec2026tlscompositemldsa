@@ -1,0 +1,5 @@
+transcript_types=[1, 2, 8, 13, 11]
+transcript_len=664
+Mprime_len=130
+sig_len=3380
+sigma_T_len=71

@@ -1,0 +1,33 @@
+[INF]: SR: Connection 75 created.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-acm" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-keystore" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-truststore" "done" event on enabled data.
+[INF]: SR: Triggering "ietf-netconf-server" "done" event on enabled data.
+[INF]: LN: Listening on 127.0.0.1:6513 for TLS connections.
+[INF]: SR: Triggering "libnetconf2-netconf-server" "done" event on enabled data.
+[INF]: LN: Accepted a new connection on 127.0.0.1:6513 from 127.0.0.1:45840.
+[INF]: LN: Cert verify: depth 0.
+[INF]: LN: Cert verify: subject: /CN=smo-client.
+[INF]: LN: Cert verify: issuer: /CN=smo-client.
+[INF]: LN: Cert verify CTN: entry with a matching fingerprint found.
+[INF]: LN: Cert verify CTN: new client username recognized as "smo-client".
+[INF]: LN: Client certificate verified.
+[INF]: NP: Generated new event (netconf-session-start).
+[INF]: NP: Generated new event (pre get-schema).
+[INF]: NP: Module "ietf-datastores@<any>" was requested.
+[INF]: NP: Generated new event (post get-schema).
+[INF]: NP: Session 1: thread 0 event new RPC.
+[INF]: NP: Generated new event (pre get).
+[INF]: NP: Generated new event (post get).
+[INF]: NP: Session 1: thread 0 event new RPC.
+[INF]: NP: Generated new event (pre get).
+[INF]: NP: Generated new event (post get).
+[INF]: NP: Session 1: thread 0 event new RPC.
+[INF]: NP: Session 1: thread 2 event new RPC.
+[INF]: NP: Session 1: thread 2 event session terminated.
+[INF]: NP: Generated new event (netconf-session-end).
+[INF]: NP: Server terminated.
+[INF]: SR: Connection 75 destroyed.

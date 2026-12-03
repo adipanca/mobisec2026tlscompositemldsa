@@ -1,0 +1,1 @@
+config classical: stored servercert sha256/16=4b23deb03d0c480a expected=4b23deb03d0c480a

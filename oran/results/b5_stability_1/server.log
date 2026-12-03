@@ -1,0 +1,6 @@
+[INF]: SR: Connection 60 created.
+[ERR]: SR: Operational get subscription for XPath "/ietf-netconf-monitoring:netconf-state" already exists and SR_SUBSCR_OPER_MERGE not used.
+[ERR]: NP: Subscribing for providing "ietf-netconf-monitoring" state data failed (Invalid argument).
+[ERR]: NP: Server data subscribe failed.
+[INF]: NP: Server terminated.
+[INF]: SR: Connection 60 destroyed.

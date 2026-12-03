@@ -1,0 +1,12 @@
+<truststore xmlns="urn:ietf:params:xml:ns:yang:ietf-truststore">
+  <certificate-bags>
+    <certificate-bag>
+      <name>eecerts</name>
+      <certificate><name>smo-client</name><cert-data>MIIBJDCBywIUH5HuLCS9xXMUBVosbWGey9irz2AwCgYIKoZIzj0EAwIwFTETMBEGA1UEAwwKc21vLWNsaWVudDAeFw0yNjEwMDEwMzA1NTVaFw0yNzExMDIwMzA1NTVaMBUxEzARBgNVBAMMCnNtby1jbGllbnQwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARIf2X/EVh/w0ouJ4NYuT8YK28+fPIO6TNTYVROMLPWwYDpTJv15Jx8Kp67cGxidKNi7YR+Fz6HcOWMSDnqUULcMAoGCCqGSM49BAMCA0gAMEUCIARtcODsZ5gseNbW/OOWtnu+HjAAQa9mXkjKECDJnhoXAiEA9tc1hqZcHNYamxm4lXmur6032y0G6lR7/ASF+br56bA=</cert-data></certificate>
+    </certificate-bag>
+    <certificate-bag>
+      <name>cacerts</name>
+      <certificate><name>smo-client</name><cert-data>MIIBJDCBywIUH5HuLCS9xXMUBVosbWGey9irz2AwCgYIKoZIzj0EAwIwFTETMBEGA1UEAwwKc21vLWNsaWVudDAeFw0yNjEwMDEwMzA1NTVaFw0yNzExMDIwMzA1NTVaMBUxEzARBgNVBAMMCnNtby1jbGllbnQwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARIf2X/EVh/w0ouJ4NYuT8YK28+fPIO6TNTYVROMLPWwYDpTJv15Jx8Kp67cGxidKNi7YR+Fz6HcOWMSDnqUULcMAoGCCqGSM49BAMCA0gAMEUCIARtcODsZ5gseNbW/OOWtnu+HjAAQa9mXkjKECDJnhoXAiEA9tc1hqZcHNYamxm4lXmur6032y0G6lR7/ASF+br56bA=</cert-data></certificate>
+    </certificate-bag>
+  </certificate-bags>
+</truststore>

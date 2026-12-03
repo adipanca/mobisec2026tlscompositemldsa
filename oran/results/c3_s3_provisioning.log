@@ -1,0 +1,11 @@
+shared ECDSA pubkey sha256/16:    bae3bb2e6ab616e3
+dedicated ECDSA pubkey sha256/16: 35f00ae24f171f90
+ecdsa_p256_private_key_der_bytes: 121 
+tls_certificate_der_bytes: 294 
+mldsa65_sidecar_public_key_bytes: 1952 unchanged by S3 (composite keys always need one)
+mldsa65_sidecar_secret_key_bytes: 4032 unchanged by S3 (composite keys always need one)
+ecdsa_p256_keygen_cli_ms_median: 4.685 n=1
+ecdsa_p256_keygen_cli_ms_p95: 4.685 n=1
+cert_issuance_cli_ms_median: 5.457 n=1
+cert_issuance_cli_ms_p95: 5.457 n=1
+Wrote /home/admin-vb/composite-mldsa-tls-analysis/bench/results/keysep_overhead.csv

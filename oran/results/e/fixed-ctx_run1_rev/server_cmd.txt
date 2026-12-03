@@ -1,0 +1,1 @@
+env OPENSSL_CONF=/home/admin-vb/composite-mldsa-tls-analysis/oran/scripts/openssl-composite.cnf COMPOSITE_MLDSA_SK=/home/admin-vb/composite-mldsa-tls-analysis/openssl-poc/certs/composite-keydir/mldsa_sk.bin COMPOSITE_MLDSA_PK=/home/admin-vb/composite-mldsa-tls-analysis/oran/certs/client/mldsa_pk.bin COMPOSITE_TLS_CTX_MODE=session taskset -c 2 netopeer2-server -d -v1
