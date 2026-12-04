@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" font-family="sans-serif" font-size="12">
+<text x="55" y="20" font-size="14">P(handshake ≥ 200 ms) — loopback (classical=blue, composite=orange; bars=Wilson 95%)</text>
+<line x1="55" y1="315.0" x2="660" y2="315.0" stroke="#ddd"/>
+<text x="47" y="319.0" text-anchor="end">0%</text>
+<line x1="55" y1="223.3" x2="660" y2="223.3" stroke="#ddd"/>
+<text x="47" y="227.3" text-anchor="end">10%</text>
+<line x1="55" y1="131.7" x2="660" y2="131.7" stroke="#ddd"/>
+<text x="47" y="135.7" text-anchor="end">20%</text>
+<line x1="55" y1="40.0" x2="660" y2="40.0" stroke="#ddd"/>
+<text x="47" y="44.0" text-anchor="end">30%</text>
+<rect x="74.8" y="315.0" width="36.3" height="0.0" fill="#2c6fbb"/>
+<line x1="93.0" y1="315.0" x2="93.0" y2="314.3" stroke="#333"/>
+<line x1="89.0" y1="314.3" x2="97.0" y2="314.3" stroke="#333"/>
+<line x1="89.0" y1="315.0" x2="97.0" y2="315.0" stroke="#333"/>
+<rect x="119.9" y="315.0" width="36.3" height="0.0" fill="#e08a1e"/>
+<line x1="138.0" y1="315.0" x2="138.0" y2="314.3" stroke="#333"/>
+<line x1="134.0" y1="314.3" x2="142.0" y2="314.3" stroke="#333"/>
+<line x1="134.0" y1="315.0" x2="142.0" y2="315.0" stroke="#333"/>
+<text x="115.5" y="331" text-anchor="middle">0% loss</text>
+<rect x="195.8" y="294.6" width="36.3" height="20.4" fill="#2c6fbb"/>
+<line x1="214.0" y1="298.1" x2="214.0" y2="290.6" stroke="#333"/>
+<line x1="210.0" y1="290.6" x2="218.0" y2="290.6" stroke="#333"/>
+<line x1="210.0" y1="298.1" x2="218.0" y2="298.1" stroke="#333"/>
+<rect x="240.9" y="304.0" width="36.3" height="11.0" fill="#e08a1e"/>
+<line x1="259.0" y1="306.4" x2="259.0" y2="300.9" stroke="#333"/>
+<line x1="255.0" y1="300.9" x2="263.0" y2="300.9" stroke="#333"/>
+<line x1="255.0" y1="306.4" x2="263.0" y2="306.4" stroke="#333"/>
+<text x="236.5" y="331" text-anchor="middle">1% loss</text>
+<rect x="316.8" y="280.7" width="36.3" height="34.3" fill="#2c6fbb"/>
+<line x1="335.0" y1="285.2" x2="335.0" y2="275.6" stroke="#333"/>
+<line x1="331.0" y1="275.6" x2="339.0" y2="275.6" stroke="#333"/>
+<line x1="331.0" y1="285.2" x2="339.0" y2="285.2" stroke="#333"/>
+<rect x="361.9" y="290.2" width="36.3" height="24.8" fill="#e08a1e"/>
+<line x1="380.0" y1="294.0" x2="380.0" y2="285.8" stroke="#333"/>
+<line x1="376.0" y1="285.8" x2="384.0" y2="285.8" stroke="#333"/>
+<line x1="376.0" y1="294.0" x2="384.0" y2="294.0" stroke="#333"/>
+<text x="357.5" y="331" text-anchor="middle">2% loss</text>
+<rect x="437.8" y="223.3" width="36.3" height="91.7" fill="#2c6fbb"/>
+<line x1="456.0" y1="230.7" x2="456.0" y2="215.4" stroke="#333"/>
+<line x1="452.0" y1="215.4" x2="460.0" y2="215.4" stroke="#333"/>
+<line x1="452.0" y1="230.7" x2="460.0" y2="230.7" stroke="#333"/>
+<rect x="482.9" y="251.2" width="36.3" height="63.8" fill="#e08a1e"/>
+<line x1="501.0" y1="257.4" x2="501.0" y2="244.4" stroke="#333"/>
+<line x1="497.0" y1="244.4" x2="505.0" y2="244.4" stroke="#333"/>
+<line x1="497.0" y1="257.4" x2="505.0" y2="257.4" stroke="#333"/>
+<text x="478.5" y="331" text-anchor="middle">5% loss</text>
+<rect x="558.8" y="132.0" width="36.3" height="183.0" fill="#2c6fbb"/>
+<line x1="577.0" y1="142.0" x2="577.0" y2="121.7" stroke="#333"/>
+<line x1="573.0" y1="121.7" x2="581.0" y2="121.7" stroke="#333"/>
+<line x1="573.0" y1="142.0" x2="581.0" y2="142.0" stroke="#333"/>
+<rect x="603.9" y="166.3" width="36.3" height="148.7" fill="#e08a1e"/>
+<line x1="622.0" y1="175.4" x2="622.0" y2="156.7" stroke="#333"/>
+<line x1="618.0" y1="156.7" x2="626.0" y2="156.7" stroke="#333"/>
+<line x1="618.0" y1="175.4" x2="626.0" y2="175.4" stroke="#333"/>
+<text x="599.5" y="331" text-anchor="middle">10% loss</text>
+</svg>

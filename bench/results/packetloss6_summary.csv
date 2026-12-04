@@ -1,0 +1,6 @@
+condition,loss_pct,endpoint,classical_pct,classical_lo,classical_hi,composite_pct,composite_lo,composite_hi,diff_pp,diff_lo_pp,diff_hi_pp,n_classical,n_composite,p_raw,p_holm,pred_diff_1loss_pp
+loopback,0,ge200ms,0.00,0.00,0.08,0.00,0.00,0.08,0.00,-0.08,0.08,5000,5000,1.0000,1.0000,0.00
+loopback,1,ge200ms,2.22,1.85,2.67,1.20,0.93,1.54,-1.02,-1.54,-0.51,5000,5000,0.0001,0.0003,3.53
+loopback,2,ge200ms,3.74,3.25,4.30,2.70,2.29,3.19,-1.04,-1.74,-0.35,5000,5000,0.0032,0.0064,6.22
+loopback,5,ge200ms,10.00,9.20,10.86,6.96,6.29,7.70,-3.04,-4.13,-1.95,5000,5000,0.0000,0.0000,10.55
+loopback,10,ge200ms,19.96,18.88,21.09,16.22,15.22,17.27,-3.74,-5.25,-2.23,5000,5000,0.0000,0.0000,10.79

@@ -1,0 +1,9 @@
+variant,dir,packets,payload_bytes,frame_bytes,data_segments
+classical,c2s,7,297,755,2
+classical,s2c,4,689,961,2
+fixed_ctx,c2s,9,297,887,2
+fixed_ctx,s2c,6,3999,4403,4
+fixed_prefix,c2s,9,297,887,2
+fixed_prefix,s2c,6,3997,4401,4
+vulnerable,c2s,9,297,887,2
+vulnerable,s2c,6,3998,4402,4
