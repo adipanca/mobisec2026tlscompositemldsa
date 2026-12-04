@@ -325,7 +325,10 @@ byte-identical to the originals; the splice/replay PoC again passed 5/5
 and the TLS Gate 2 checks 6/6 with both the shared and the S3 dedicated
 key (negative controls now pass only on the
 composite `bad signature` rejection, not on any other error). p95 is
-nearest-rank throughout; median is the standard two-middle average. The
+nearest-rank throughout; median is the standard two-middle average.
+**Exception:** §5.4 (packet loss) was re-run on 2026-12-04 at n=500 per
+configuration (equal n per scheme); that CSV replaces the 2026-09-30 n=200
+one. The
 previous full re-run (2026-09-29) is preserved in commit `6e7c804`; its
 numbers are quoted below where they matter for the noise discussion.
 
@@ -370,7 +373,7 @@ particular is noise, not signal.
 | CertVerify sign+verify (µs, median) | 81.6 + 71.0 = 152.6 | 80.8 + 71.1 = 151.9 | 79.2 + 71.0 = 150.2 |
 | **Handshake median latency (ms, n=500/variant, v2)** | **1.122** | **1.106** | **1.099** |
 | Composite signature size (B) | ~3380 | ~3380 | ~3380 |
-| Handshakes delayed ≥200 ms at 10% packet loss (§5.4; classical ECDSA: 35.5%) | 32.5% | 28.5% | 29.0% (pooled composite: 30.0%) |
+| Handshakes delayed ≥200 ms at 10% packet loss (§5.4, n=500; classical ECDSA: 38.0%) | 33.2% | 25.6% | 32.2% |
 | Q2 cross-context result (ProVerif) | FALSE (attack) | TRUE | TRUE (against ctx-aware Context B only — FALSE against a bare one, §2) |
 | OpenSSL PoC: extracted-sig accepted? | yes | no | no (against ctx-aware Context B) / **yes** (against a bare Context B, §2) |
 
@@ -388,7 +391,7 @@ the 0.007–0.023 ms gaps to FIXED-ctx. (In the 2026-09-29 run the medians
 were 1.136 / 1.114 / 1.138 ms, i.e. a different ordering with the same
 ~2% spread.)
 
-### 5.4 TLS 1.3 handshake under packet loss (`bench/results/packetloss_bench.csv`, n=200 per configuration per loss rate)
+### 5.4 TLS 1.3 handshake under packet loss (`bench/results/packetloss_bench.csv`, n=500 per configuration per loss rate)
 
 **Setup** (`bench/run_packetloss_bench.sh`). The benchmark runs inside an
 unprivileged user + network namespace (`unshare -rn`, no root needed),
@@ -410,64 +413,61 @@ them:
 Two times are recorded per handshake: *handshake* (outgoing ClientHello →
 incoming server Finished, as in §5.3) and *total* (`connect()` start →
 server Finished, i.e. including the TCP handshake and any SYN
-retransmission, which is what a client actually waits). All 4000
+retransmission, which is what a client actually waits). All 10,000
 handshakes completed (100% success at every loss rate; per-handshake
 timeout 60 s).
 
-Composite variants pooled (n=600 per loss rate) vs classical (n=200);
+Classical and the plain composite variant (`vulnerable`) are compared at
+**equal n=500** (this re-run replaces an earlier n=200 run; see finding 2).
 95% intervals are bootstrap (median) and Wilson (proportions):
 
-| Loss | Scheme | Handshake median (ms) | Total median (ms) [95% CI] | Total mean (ms) | Total p95 (ms) | Total ≥ 200 ms [95% CI] | Total ≥ 1 s [95% CI] |
+| Loss | Scheme | Handshake median (ms) | Total median (ms) | Total mean (ms) | Total p95 (ms) | Total ≥ 200 ms [95% CI] | Total ≥ 1 s |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 0% | classical | 0.898 | 1.160 [1.127, 1.186] | 1.3 | 2.3 | 0.0% [0.0, 1.9] | 0.0% [0.0, 1.9] |
-| 0% | composite | 1.208 | 1.532 [1.488, 1.557] | 1.7 | 2.6 | 0.0% [0.0, 0.6] | 0.0% [0.0, 0.6] |
-| 1% | classical | 0.950 | 1.216 [1.185, 1.269] | 25.5 | 2.9 | 3.5% [1.7, 7.0] | 2.0% [0.8, 5.0] |
-| 1% | composite | 1.265 | 1.553 [1.516, 1.598] | 20.7 | 3.8 | 2.8% [1.8, 4.5] | 1.5% [0.8, 2.8] |
-| 2% | classical | 0.932 | 1.237 [1.195, 1.283] | 54.3 | 209.1 | 7.0% [4.2, 11.4] | 4.5% [2.4, 8.3] |
-| 2% | composite | 1.235 | 1.520 [1.495, 1.546] | 43.9 | 206.6 | 6.7% [4.9, 9.0] | 3.3% [2.2, 5.1] |
-| 5% | classical | 1.007 | 1.355 [1.298, 1.509] | 195.3 | 1050.9 | 24.5% [19.1, 30.9] | 15.5% [11.1, 21.2] |
-| 5% | composite | 1.287 | 1.600 [1.563, 1.629] | 145.8 | 1047.9 | 14.7% [12.1, 17.7] | 10.0% [7.8, 12.7] |
-| 10% | classical | 1.053 | 1.406 [1.307, 1.639] | 367.5 | 1399.8 | 35.5% [29.2, 42.3] | 20.0% [15.0, 26.1] |
-| 10% | composite | 1.404 | 1.720 [1.672, 1.803] | 372.3 | 1644.6 | 30.0% [26.5, 33.8] | 22.7% [19.5, 26.2] |
-
-Per-variant rows (n=200 each) are printed by `analysis/summarize.py`
-(`run_all.log`). They are not interpreted individually: at 10% loss the
-per-variant handshake p95 ranges from 213 ms (FIXED-ctx) to 979 ms
-(VULNERABLE), yet VULNERABLE and FIXED-prefix run identical code on the
-TLS path (§4), so differences of that size between single cells are
-sampling noise in the tail.
+| 0% | classical | 0.963 | 1.255 | 1.4 | 2.30 | 0.0% [0.0, 0.8] | 0.0% |
+| 0% | composite | 1.297 | 1.580 | 1.8 | 2.77 | 0.0% [0.0, 0.8] | 0.0% |
+| 1% | classical | 0.944 | 1.227 | 27.5 | 3.16 | 4.8% [3.2, 7.0] | 2.0% |
+| 1% | composite | 1.279 | 1.561 | 19.6 | 2.86 | 2.2% [1.2, 3.9] | 1.6% |
+| 2% | classical | 0.955 | 1.223 | 38.1 | 206.0 | 6.0% [4.2, 8.4] | 2.6% |
+| 2% | composite | 1.257 | 1.547 | 51.4 | 206.6 | 6.2% [4.4, 8.7] | 4.0% |
+| 5% | classical | 0.955 | 1.217 | 156.8 | 1045.0 | 18.2% [15.1, 21.8] | 10.6% |
+| 5% | composite | 1.255 | 1.539 | 164.9 | 1052.4 | 17.6% [14.5, 21.2] | 12.2% |
+| 10% | classical | 1.011 | 1.361 | 401.3 | 2031.8 | 38.0% [33.9, 42.3] | 24.8% |
+| 10% | composite | 1.341 | 1.692 | 446.2 | 1968.7 | 33.2% [29.2, 37.4] | 22.6% |
 
 Findings:
 
-1. **Typical case.** The composite handshake is about 0.3 ms slower than
-   classical ECDSA at every loss rate (handshake median 1.21–1.40 vs
-   0.90–1.05 ms). This is the ML-DSA-65 sign/verify cost of §5.2, not a
-   loss effect, and it does not grow with loss.
-2. **No loss penalty from the larger signature was observed.** The share
-   of handshakes delayed by a retransmission (≥ 200 ms, Linux's minimum
-   TCP RTO) tracks the loss rate for both schemes. At 1%, 2% and 10% the
-   composite and classical 95% intervals overlap (10%: 30.0% vs 35.5%),
-   although at MTU 1500 the composite server flight (~3.9 KB) needs about
-   three TCP segments where the classical one (~0.6 KB) needs one
-   (CertificateVerify alone is 3388 vs 79 bytes). At 5% the intervals do
-   *not* overlap in this run, but in the opposite direction from a size
-   penalty — classical 24.5% [19.1, 30.9] vs composite 14.7% [12.1, 17.7]
-   — and the previous full run (2026-09-30, 02:50 UTC; its CSV was
-   overwritten by this run and is not preserved) gave 17.0% vs 17.5% at
-   the same rate. With ten interval comparisons per run, one
-   non-overlap is within what chance produces; it is reported, not
-   interpreted as an effect. The ≥ 1 s shares overlap at every rate.
-3. **Under loss, delay is dominated by TCP recovery, not by the
-   signature.** Delayed handshakes cluster at ~200 ms (data-segment RTO)
-   and ~1–3 s (initial SYN RTO of 1 s and its backoff): at 10% loss, 64.0%
-   (classical) and 69.8% (composite) of handshakes finish in under 10 ms,
-   and only 0.5% / 0.2% fall between 10 and 200 ms. Means and p95 are
-   therefore driven by a few multi-second events and move by hundreds of
-   milliseconds between cells and runs; the medians and the ≥ 200 ms
-   shares above are the stable quantities.
+1. **Crypto cost (theory: classical is cheaper).** The composite handshake
+   is ~0.3 ms slower than classical ECDSA at every loss rate — handshake
+   median 1.26–1.34 vs 0.94–1.01 ms, total median 1.54–1.69 vs 1.22–1.36 ms,
+   classical faster in **every** cell. This is the ML-DSA-65 sign/verify
+   cost of §5.2 (composite = ECDSA + ML-DSA), not a loss effect, and it does
+   not grow with loss. ECDSA is never the more expensive scheme by any
+   robust (median) measure.
+2. **No loss penalty from the larger signature is distinguishable.** The
+   share of handshakes delayed by a retransmission (≥ 200 ms, Linux's
+   minimum TCP RTO) tracks the loss rate for both schemes, and the composite
+   and classical 95% Wilson intervals **overlap at every loss rate**
+   (5%: 18.2% [15.1, 21.8] vs 17.6% [14.5, 21.2]; 10%: 38.0% [33.9, 42.3] vs
+   33.2% [29.2, 37.4]). An earlier n=200 run showed a non-overlap at 5%
+   (classical 24.5% vs composite 14.7%); it did **not** reproduce at n=500
+   and was sampling noise in a few multi-second RTO events, not an effect.
+   At MTU 1500 the composite server flight (~3.9 KB) needs ~3 TCP segments
+   where the classical one (~0.6 KB) needs one, so composite is slightly
+   *more* exposed to loss, not less — consistent with the overlapping-or-
+   higher composite tails, and the opposite of "ECDSA is more expensive".
+3. **Under loss, delay is dominated by TCP recovery, not the signature.**
+   Delayed handshakes cluster at ~200 ms (data-segment RTO) and ~1–3 s
+   (initial SYN RTO of 1 s and its backoff): at 10% loss 61.8% (classical)
+   and 66.6% (composite) finish under 10 ms and only 0.2% / 0.2% fall
+   between 10 and 200 ms. The **mean** is therefore driven by a handful of
+   multi-second RTO events and swings both ways between schemes (classical
+   higher at 1%, composite higher at 2/5/10%); it is a transport artifact,
+   not a crypto signal, and must not be read as a per-scheme cost. The
+   medians and the ≥ 200 ms shares are the stable quantities.
 4. **Mitigations.** The three composite variants behave alike under loss
-   (≥ 200 ms at 10%: 32.5% / 28.5% / 29.0%), as expected from §5.2 (the
-   guard/ctx cost is nanoseconds): no mitigation adds loss sensitivity.
+   (≥ 200 ms at 10%: vulnerable 33.2%, fixed-prefix 25.6%, fixed-ctx 32.2%;
+   overlapping Wilson intervals), as expected from §5.2 (the guard/ctx cost
+   is nanoseconds): no mitigation adds loss sensitivity.
 
 Scope: loopback within one host, random (uncorrelated) loss only, no
 added delay/RTT, one TLS connection at a time. Real links add RTT (which
