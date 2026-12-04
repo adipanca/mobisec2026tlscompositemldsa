@@ -7,3 +7,5 @@ fixed_prefix,c2s,9,297,887,2
 fixed_prefix,s2c,6,3997,4401,4
 vulnerable,c2s,9,297,887,2
 vulnerable,s2c,6,3998,4402,4
+classical_padded,c2s,9,297,887,2
+classical_padded,s2c,6,4079,4483,4

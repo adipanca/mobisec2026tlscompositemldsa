@@ -393,6 +393,21 @@ were 1.136 / 1.114 / 1.138 ms, i.e. a different ordering with the same
 
 ### 5.4 TLS 1.3 handshake under packet loss (`bench/results/packetloss_bench.csv`, n=500 per configuration per loss rate)
 
+> **Update (powered re-run, see RESULTS6.md and RESULTS7.md).** This n=500
+> section could not resolve the few-pp tail difference (its Wilson intervals
+> overlap). A pre-registered, powered re-run (**n=5000** per variant per loss
+> rate, `bench/results/packetloss6.csv`) resolves it: the composite
+> P(handshake ≥ 200 ms) is **significantly lower** than classical at every loss
+> rate (−1.0 to −3.7 pp, Holm p ≤ 0.006), and the median gap is a flat +0.33 ms
+> (the ML-DSA crypto cost). **RESULTS7.md** then shows, with an ECDSA server
+> padded to the composite 4-segment flight (`classical_padded`), that the tail
+> difference is a TCP flight-**size** / fast-retransmit effect, not the
+> signature: classical_padded's tail equals composite's (Newcombe 95% CI ∋ 0 at
+> every loss rate) while its median stays at the cheap ECDSA level. Finding 2
+> below ("no penalty distinguishable") is superseded by the powered result;
+> findings 1 and 3 stand. The n=5000 runs also fixed a first-accepted-server
+> timeout artifact in the old concurrent-server harness (RESULTS6.md §4).
+
 **Setup** (`bench/run_packetloss_bench.sh`). The benchmark runs inside an
 unprivileged user + network namespace (`unshare -rn`, no root needed),
 whose own loopback gets a real kernel `netem` qdisc:
